@@ -115,6 +115,7 @@ function buildProductWhere(division: DivisionMeta | null, query?: string): Prism
   const normalizedQuery = query?.trim() ?? "";
 
   return {
+    isActive: true,
     ...(division ? { categoryId: { in: division.categoryIds } } : {}),
     ...(normalizedQuery
       ? {
@@ -146,38 +147,34 @@ export const getCachedHomepageProducts = unstable_cache(
   { revalidate: 3600, tags: ["products"] },
 );
 
-export const getCachedProductsPageData = unstable_cache(
-  async ({ divisionSlug, query, page }: { divisionSlug?: string; query?: string; page?: number }) => {
-    const normalizedQuery = query?.trim() ?? "";
-    const currentPage = clampPage(page);
-    const division = await resolveDivisionMeta(divisionSlug);
-    const where = buildProductWhere(division, normalizedQuery);
+export async function getCachedProductsPageData({ divisionSlug, query, page }: { divisionSlug?: string; query?: string; page?: number }) {
+  const normalizedQuery = query?.trim() ?? "";
+  const currentPage = clampPage(page);
+  const division = await resolveDivisionMeta(divisionSlug);
+  const where = buildProductWhere(division, normalizedQuery);
 
-    const [items, totalCount] = await Promise.all([
-      prisma.product.findMany({
-        where,
-        orderBy: [{ isActive: "desc" }, { name: "asc" }],
-        skip: (currentPage - 1) * PRODUCT_PAGE_SIZE,
-        take: PRODUCT_PAGE_SIZE,
-        select: productListSelect,
-      }),
-      prisma.product.count({ where }),
-    ]);
+  const [items, totalCount] = await Promise.all([
+    prisma.product.findMany({
+      where,
+      orderBy: [{ isActive: "desc" }, { name: "asc" }],
+      skip: (currentPage - 1) * PRODUCT_PAGE_SIZE,
+      take: PRODUCT_PAGE_SIZE,
+      select: productListSelect,
+    }),
+    prisma.product.count({ where }),
+  ]);
 
-    const totalPages = Math.max(1, Math.ceil(totalCount / PRODUCT_PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalCount / PRODUCT_PAGE_SIZE));
 
-    return {
-      division,
-      items,
-      query: normalizedQuery,
-      page: Math.min(currentPage, totalPages),
-      totalCount,
-      totalPages,
-    };
-  },
-  ["products-page-data"],
-  { revalidate: 3600, tags: ["products"] },
-);
+  return {
+    division,
+    items,
+    query: normalizedQuery,
+    page: Math.min(currentPage, totalPages),
+    totalCount,
+    totalPages,
+  };
+}
 
 export const getCachedDivisionProducts = unstable_cache(
   async ({ slug, page }: { slug: string; page?: number }) => {
