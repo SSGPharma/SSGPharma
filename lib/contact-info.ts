@@ -55,25 +55,18 @@ export const defaultContactConfig = {
 
 export const defaultPhones = [
   {
-    value: "+91 93554 74600",
+    value: "+91 8826238904",
     purpose: "procurement",
-    description: "Neelam",
+    description: "Gagan",
     isActive: true,
     priority: 100,
   },
   {
-    value: "+91 88601 08519",
+    value: "+91 9773555488",
     purpose: "sales",
-    description: "Sales desk",
+    description: "Vikram",
     isActive: true,
     priority: 80,
-  },
-  {
-    value: "+91 97116 80234",
-    purpose: "emergency",
-    description: "Emergency escalation",
-    isActive: true,
-    priority: 60,
   },
 ] as const;
 
