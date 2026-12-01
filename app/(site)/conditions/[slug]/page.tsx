@@ -35,32 +35,44 @@ export default async function ConditionDetailPage({ params }: Props) {
 
   return (
     <div>
-      <section className="border-b border-border/60 bg-muted/20">
-        <div className="mx-auto max-w-[1400px] px-4 py-12 md:px-6 md:py-16">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Condition</p>
-          <h1 className="mt-3 max-w-4xl font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight md:text-5xl">
-            {condition.name}
-          </h1>
-          {(condition.shortDescription || condition.description) ? (
-            <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground">
-              {condition.shortDescription || condition.description}
-            </p>
-          ) : null}
+      <section className="border-b border-border/60 bg-secondary/35">
+        <div className="mx-auto grid max-w-[1400px] items-center gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.1fr_0.9fr] md:px-8 md:py-14">
+          <div className="py-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Therapy area</p>
+            <h1 className="mt-3 max-w-4xl text-4xl font-bold leading-tight md:text-5xl lg:text-6xl">{condition.name}</h1>
+            {(condition.shortDescription || condition.description) ? (
+              <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground md:text-lg">
+                {condition.shortDescription || condition.description}
+              </p>
+            ) : null}
+            <Link href="/quote" className="mt-7 inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90">
+              Request a quote
+            </Link>
+          </div>
+          <div className="public-surface relative aspect-[16/10] overflow-hidden">
+            <ManagedImage
+              src={condition.imageUrl || marketingImages.catalog}
+              alt={`${condition.name} therapy area`}
+              fill
+              sizes="(max-width: 768px) 100vw, 45vw"
+              className="object-cover"
+            />
+          </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-[1400px] px-4 py-10 md:px-6 md:py-14">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-2xl font-semibold">
+          <h2 className="text-2xl font-bold">
             Medicines <span className="text-muted-foreground">({condition.products.length})</span>
           </h2>
-          <Link href="/contact-us" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">
-            Request a quote
+          <Link href="/contact-us" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+            Contact our team <span aria-hidden>→</span>
           </Link>
         </div>
 
         {condition.products.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">
+          <p className="public-surface border-dashed px-6 py-12 text-center text-muted-foreground">
             No medicines are assigned to this condition yet.
           </p>
         ) : (
@@ -69,15 +81,15 @@ export default async function ConditionDetailPage({ params }: Props) {
               <Link
                 key={product.id}
                 href={`/products/${product.slug}`}
-                className="group overflow-hidden rounded-2xl border border-border/80 bg-card transition-all hover:border-primary/40 hover:shadow-lg"
+                className="public-surface group overflow-hidden transition-all hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-lg"
               >
-                <div className="relative h-44 bg-muted/30">
+                <div className="relative h-48 bg-secondary/40">
                   <ManagedImage
                     src={product.imageUrl1 || product.imageUrl2 || product.imageUrl3 || marketingImages.catalog}
                     alt={product.name}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-contain p-3"
+                    className="object-contain p-4 transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 </div>
                 <div className="p-4">

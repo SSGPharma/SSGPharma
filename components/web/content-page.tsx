@@ -26,15 +26,15 @@ export function ContentPage({ children, width = "reading", variant = "card", cla
   return (
     <div
       className={cn(
-        "mx-auto w-full px-4 pb-20 pt-12 sm:px-6 md:px-8 md:pb-28 md:pt-16",
+        "mx-auto w-full px-4 pb-14 pt-8 sm:px-6 md:px-8 md:pb-20 md:pt-12",
         max,
         className,
       )}
     >
       {variant === "frame" ? (
-        <div className="flex flex-col gap-10 md:gap-14">{children}</div>
+        <div className="flex flex-col gap-6 md:gap-9">{children}</div>
       ) : (
-        <div className="rounded-2xl border-2 border-border bg-card/70 p-8 shadow-sm backdrop-blur-sm md:p-10 lg:p-12">
+        <div className="public-surface p-6 md:p-10 lg:p-12">
           {children}
         </div>
       )}

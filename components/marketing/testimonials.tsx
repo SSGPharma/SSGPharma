@@ -46,10 +46,10 @@ const carouselTestimonials = [...testimonials, ...testimonials];
 
 export function TestimonialsSection() {
   return (
-    <section className="w-full py-16 md:py-24">
+    <section className="w-full py-12 md:py-16">
       <div className="mx-auto max-w-[1400px] px-4 md:px-8">
-        <FadeIn className="mb-12">
-          <h2 className="font-[family-name:var(--font-display)] text-3xl tracking-tight text-foreground md:text-4xl">
+        <FadeIn className="mb-8">
+          <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
             Why hospitals choose us
           </h2>
           <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
@@ -66,7 +66,7 @@ export function TestimonialsSection() {
               <article
                 key={`${testimonial.author}-${i}`}
                 aria-hidden={i >= testimonials.length}
-                className="testimonial-card group flex min-h-[280px] w-[min(82vw,360px)] shrink-0 flex-col rounded-2xl border border-border/80 bg-card/50 p-6 transition-all hover:border-border hover:bg-card hover:shadow-md focus-within:border-border focus-within:bg-card focus-within:shadow-md md:w-[420px] md:p-7"
+                className="testimonial-card public-surface group flex min-h-[280px] w-[min(82vw,360px)] shrink-0 flex-col p-6 transition-all hover:-translate-y-0.5 hover:shadow-lg focus-within:shadow-lg md:w-[420px] md:p-7"
               >
                 <div className="mb-4 flex gap-1">
                   {Array.from({ length: testimonial.rating }).map((_, j) => (

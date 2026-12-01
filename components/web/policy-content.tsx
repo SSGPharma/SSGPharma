@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { FadeIn } from "@/components/motion/fade-in";
 import { ContentSection } from "@/components/web/content-section";
+import { PageHeading } from "@/components/web/page-heading";
 import {
   formatBusinessDays,
   formatBusinessHours,
@@ -12,15 +13,9 @@ import { getSiteUrl } from "@/lib/site-url";
 
 export function PolicyHero({ eyebrow, title, intro }: { eyebrow: string; title: string; intro: string }) {
   return (
-    <ContentSection>
-      <FadeIn>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">{eyebrow}</p>
-        <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl tracking-tight text-foreground md:text-5xl">
-          {title}
-        </h1>
-        <p className="mt-5 text-muted-foreground leading-relaxed md:text-lg">{intro}</p>
-      </FadeIn>
-    </ContentSection>
+    <FadeIn>
+      <PageHeading eyebrow={eyebrow} title={title} description={intro} className="public-surface px-6 py-8 md:px-10 md:py-10" />
+    </FadeIn>
   );
 }
 

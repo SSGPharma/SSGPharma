@@ -4,6 +4,7 @@ import { ManagedImage } from "@/components/web/managed-image";
 import { getCachedConditions } from "@/lib/conditions-data";
 import { marketingImages } from "@/lib/marketing-images";
 import { getSiteUrl } from "@/lib/site-url";
+import { PageHeading } from "@/components/web/page-heading";
 
 export const revalidate = 3600;
 
@@ -17,22 +18,16 @@ export default async function ConditionsPage() {
   const conditions = await getCachedConditions();
 
   return (
-    <div>
-      <section className="border-b border-border/60 bg-muted/20">
-        <div className="mx-auto max-w-[1400px] px-4 py-12 md:px-6 md:py-16">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Therapy areas</p>
-          <h1 className="mt-3 max-w-3xl font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight md:text-5xl">
-            Browse medicines by condition
-          </h1>
-          <p className="mt-4 max-w-2xl text-muted-foreground">
-            Find relevant medicines across specialty conditions and therapy areas.
-          </p>
-        </div>
-      </section>
+    <div className="pb-8">
+      <PageHeading
+        eyebrow="Therapy areas"
+        title="Browse medicines by condition"
+        description="Find relevant medicines across specialty conditions and therapy areas."
+      />
 
-      <section className="mx-auto max-w-[1400px] px-4 py-12 md:px-6 md:py-16">
+      <section className="mx-auto max-w-[1400px] px-4 pb-12 pt-2 md:px-6 md:pb-16">
         {conditions.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">
+          <p className="public-surface border-dashed px-6 py-12 text-center text-muted-foreground">
             No condition listings are published yet.
           </p>
         ) : (
@@ -41,25 +36,26 @@ export default async function ConditionsPage() {
               <Link
                 key={condition.id}
                 href={`/conditions/${condition.slug}`}
-                className="group overflow-hidden rounded-2xl border border-border/80 bg-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg"
+                className="public-surface group overflow-hidden transition-all hover:-translate-y-1 hover:border-primary/35 hover:shadow-xl"
               >
-                <div className="relative h-40 bg-muted/40">
+                <div className="relative h-44 bg-secondary/60">
                   <ManagedImage
                     src={condition.imageUrl || marketingImages.catalog}
                     alt=""
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-cover"
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
+                  <div className="absolute inset-0 bg-gradient-to-t from-foreground/35 to-transparent" />
+                  <span className="absolute bottom-3 left-4 right-4 text-lg font-bold text-white">{condition.name}</span>
                 </div>
                 <div className="p-5">
-                  <h2 className="text-lg font-semibold leading-tight group-hover:text-primary">{condition.name}</h2>
                   {condition.shortDescription ? (
                     <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
                       {condition.shortDescription}
                     </p>
-                  ) : null}
-                  <p className="mt-4 text-xs font-medium text-primary">
+                  ) : <p className="mt-2 text-sm text-muted-foreground">Browse medicines in this therapy area.</p>}
+                  <p className="mt-4 text-xs font-semibold text-primary">
                     {condition._count.products} {condition._count.products === 1 ? "medicine" : "medicines"}
                   </p>
                 </div>

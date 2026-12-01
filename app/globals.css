@@ -56,31 +56,30 @@
   --font-sans-body: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-display: Georgia, "Times New Roman", serif;
   --font-geist-mono: "SFMono-Regular", "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
-  --background: oklch(0.985 0.012 210);
-  --foreground: oklch(0.2 0.03 255);
-  --card: oklch(0.995 0.012 210);
-  --card-foreground: oklch(0.18 0.02 255);
-  --popover: oklch(1 0.006 200);
-  --popover-foreground: oklch(0.18 0.02 255);
-  /* deep teal — reads “clinical” without looking like every violet AI landing page */
-  --primary: oklch(0.42 0.11 195);
-  --primary-foreground: oklch(0.985 0.01 200);
-  --secondary: oklch(0.95 0.018 208);
-  --secondary-foreground: oklch(0.24 0.028 255);
-  --muted: oklch(0.95 0.014 208);
-  --muted-foreground: oklch(0.45 0.022 250);
-  --accent: oklch(0.93 0.045 200);
-  --accent-foreground: oklch(0.23 0.03 255);
+  --background: oklch(0.99 0.006 245);
+  --foreground: oklch(0.22 0.035 255);
+  --card: oklch(1 0.004 245);
+  --card-foreground: oklch(0.2 0.03 255);
+  --popover: oklch(1 0.004 245);
+  --popover-foreground: oklch(0.2 0.03 255);
+  --primary: oklch(0.36 0.13 260);
+  --primary-foreground: oklch(0.99 0.004 245);
+  --secondary: oklch(0.95 0.025 245);
+  --secondary-foreground: oklch(0.25 0.05 255);
+  --muted: oklch(0.96 0.014 245);
+  --muted-foreground: oklch(0.48 0.03 255);
+  --accent: oklch(0.91 0.05 245);
+  --accent-foreground: oklch(0.25 0.05 255);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.8 0.02 225);
-  --input: oklch(0.9 0.02 220);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(0.88 0.022 245);
+  --input: oklch(0.9 0.02 245);
+  --ring: oklch(0.58 0.14 255);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.875rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -92,19 +91,19 @@
 }
 
 .dark {
-  --background: oklch(0.16 0.02 255);
-  --foreground: oklch(0.96 0.01 200);
-  --card: oklch(0.2 0.025 255);
-  --card-foreground: oklch(0.96 0.01 200);
-  --popover: oklch(0.18 0.025 255);
-  --popover-foreground: oklch(0.96 0.01 200);
-  --primary: oklch(0.72 0.12 195);
-  --primary-foreground: oklch(0.16 0.03 255);
-  --secondary: oklch(0.29 0.012 245);
+  --background: oklch(0.16 0.025 255);
+  --foreground: oklch(0.96 0.012 245);
+  --card: oklch(0.2 0.03 255);
+  --card-foreground: oklch(0.96 0.012 245);
+  --popover: oklch(0.19 0.03 255);
+  --popover-foreground: oklch(0.96 0.012 245);
+  --primary: oklch(0.72 0.13 255);
+  --primary-foreground: oklch(0.16 0.025 255);
+  --secondary: oklch(0.29 0.025 255);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.27 0.014 245);
-  --muted-foreground: oklch(0.8 0.014 235);
-  --accent: oklch(0.33 0.04 205);
+  --muted: oklch(0.27 0.025 255);
+  --muted-foreground: oklch(0.78 0.025 245);
+  --accent: oklch(0.33 0.06 255);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(0.44 0.024 250);
@@ -177,6 +176,66 @@
 .route-curtain-active {
   visibility: visible;
   animation: route-curtain-sweep 760ms cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+.public-site {
+  min-height: 100%;
+  background: var(--background);
+  --site-footer-bg: oklch(0.25 0.075 258);
+  --site-footer-fg: oklch(0.98 0.006 245);
+}
+
+.public-site :where(h1, h2, h3) {
+  font-family: var(--font-sans-body), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.public-site :where(section) {
+  scroll-margin-top: 6rem;
+}
+
+.public-site .public-surface {
+  border: 1px solid color-mix(in oklch, var(--border) 84%, white);
+  border-radius: 1.25rem;
+  background: color-mix(in oklch, var(--card) 94%, var(--background));
+  box-shadow: 0 18px 48px -36px color-mix(in oklch, var(--primary) 36%, transparent);
+}
+
+.public-site .hero-scrim {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--background) 98%, transparent) 0%,
+    color-mix(in oklch, var(--background) 95%, transparent) 34%,
+    color-mix(in oklch, var(--background) 78%, transparent) 52%,
+    color-mix(in oklch, var(--background) 12%, transparent) 78%,
+    transparent 100%
+  );
+}
+
+.public-site .hero-arc {
+  box-shadow: 0 0 0 28px color-mix(in oklch, var(--primary) 4%, transparent), 0 0 0 58px
+    color-mix(in oklch, var(--primary) 3%, transparent);
+}
+
+.public-site .site-footer {
+  background: var(--site-footer-bg);
+  color: var(--site-footer-fg);
+}
+
+.public-site .site-brand-band {
+  background: var(--site-footer-bg);
+  color: var(--site-footer-fg);
+}
+
+@media (max-width: 767px) {
+  .public-site .hero-scrim {
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--background) 98%, transparent) 0%,
+      color-mix(in oklch, var(--background) 92%, transparent) 54%,
+      color-mix(in oklch, var(--background) 72%, transparent) 100%
+    );
+  }
 }
 
 @keyframes route-curtain-sweep {

@@ -1,78 +1,82 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BadgeCheck, Headset, Microscope, Truck } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+const heroImage = "/homepage-top.png";
+
+const trustPoints = [
+  { label: "Authentic\nsourcing", Icon: BadgeCheck },
+  { label: "Responsive\nhuman support", Icon: Headset },
+  { label: "Delivery across\nIndia", Icon: Truck },
+  { label: "Specialty\nmedicine focus", Icon: Microscope },
+];
+
+function FeatureStrip() {
+  return (
+    <div className="border-b border-border/70 bg-secondary/60">
+      <div className="mx-auto grid max-w-[1400px] grid-cols-2 px-4 py-4 sm:grid-cols-4 md:px-8 md:py-5">
+        {trustPoints.map(({ label, Icon }, index) => (
+          <div
+            key={label}
+            className={cn(
+              "flex min-h-14 items-center justify-center gap-3 px-3 py-2 text-sm font-semibold text-foreground sm:justify-start md:px-6",
+              index > 0 && "sm:border-l sm:border-border",
+            )}
+          >
+            <Icon className="size-5 shrink-0 text-primary" strokeWidth={1.7} aria-hidden />
+            <span className="whitespace-pre-line leading-snug">{label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Hero() {
   return (
-    <section className="relative w-full overflow-hidden border-b border-border/50 bg-muted/15">
-      <div className="mx-auto grid max-w-[1400px] items-center gap-0 lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="relative z-10 px-4 py-12 md:px-8 lg:px-12 lg:py-20">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full bg-[radial-gradient(circle_at_center,oklch(0.72_0.14_195/0.35),transparent_65%)] blur-2xl"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -left-32 top-40 size-[380px] rounded-full bg-[radial-gradient(circle_at_center,oklch(0.78_0.08_145/0.28),transparent_65%)] blur-2xl"
-          />
-
-          <p className="relative mb-4 inline-flex items-center gap-2 rounded-full border border-border/80 bg-background/70 px-3 py-1 text-xs font-medium uppercase tracking-widest text-muted-foreground backdrop-blur">
-            <span className="size-1.5 rounded-full bg-primary" />
-            Specialty wholesale · India
-          </p>
-
-          <h1 className="relative font-[family-name:var(--font-display)] text-4xl leading-[1.08] tracking-tight text-foreground md:text-5xl lg:text-6xl lg:leading-[1.05]">
-            Medicines your patients need, <span className="text-primary">without the runaround.</span>
-          </h1>
-
-          <p className="relative mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-            Oncology, diabetes, nephrology, and more — sourced carefully, stocked thoughtfully, and shipped with the urgency
-            healthcare deserves.
-          </p>
-
-          <div className="relative mt-10 flex flex-wrap items-center gap-3">
-            <Link href="/products" className={cn(buttonVariants({ size: "lg" }), "group gap-2 pr-3")}>
-              Browse catalog
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-            <Link href="/contact-us" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
-              Contact us
-            </Link>
-          </div>
-
-          <div className="mt-8 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <div className="size-2 rounded-full bg-primary" />
-              <span>Authentic sourcing</span>
-            </div>
-            <div className="h-1 w-1 rounded-full bg-border" />
-            <div className="flex items-center gap-2">
-              <div className="size-2 rounded-full bg-primary" />
-              <span>24/7 Support</span>
-            </div>
-            <div className="h-1 w-1 rounded-full bg-border" />
-            <div className="flex items-center gap-2">
-              <div className="size-2 rounded-full bg-primary" />
-              <span>Worldwide delivery</span>
+    <>
+      <section className="relative isolate min-h-[560px] overflow-hidden bg-secondary md:min-h-[620px]">
+        <Image
+          src={heroImage}
+          alt="SSG Pharma specialty medicines and temperature-aware delivery"
+          fill
+          preload
+          sizes="100vw"
+          className="object-cover object-[62%_50%]"
+        />
+        <div aria-hidden className="hero-scrim absolute inset-0" />
+        <div
+          aria-hidden
+          className="hero-arc pointer-events-none absolute -left-40 top-10 size-[520px] rounded-full border border-primary/10 md:size-[720px]"
+        />
+        <div className="relative mx-auto flex min-h-[560px] max-w-[1400px] items-center px-4 py-16 sm:px-6 md:min-h-[620px] md:px-8">
+          <div className="max-w-2xl">
+            <h1 className="max-w-[13ch] text-4xl font-bold leading-[1.04] text-foreground sm:text-5xl md:text-6xl lg:text-[4.5rem]">
+              Medicines your patients need,{" "}
+              <span className="text-primary">without the runaround.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Oncology, diabetes, nephrology, and more — sourced carefully, stocked thoughtfully, and shipped with the urgency
+              healthcare deserves.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/products" className={cn(buttonVariants({ size: "lg" }), "h-12 gap-3 rounded-full px-6 shadow-lg shadow-primary/20")}>
+                Browse catalog
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+              <Link
+                href="/contact-us"
+                className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 rounded-full border-primary/25 bg-white/65 px-6 text-primary")}
+              >
+                Contact us
+              </Link>
             </div>
           </div>
         </div>
-
-        <div className="relative aspect-[3/2] w-full">
-          <Image
-            src="/homepage-top.png"
-            alt="Licensed pharmaceutical wholesale — quality medicines and supply chain"
-            fill
-            className="object-contain"
-            sizes="(max-width: 1024px) 100vw, 48vw"
-            priority
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent lg:bg-gradient-to-l" />
-        </div>
-      </div>
-    </section>
+      </section>
+      <FeatureStrip />
+    </>
   );
 }

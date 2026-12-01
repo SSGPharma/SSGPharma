@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, Search, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { ThemeToggle } from "./theme-toggle";
 import { cn } from "@/lib/utils";
@@ -23,6 +23,12 @@ export function Navbar() {
     if (href === "/") return pathname === "/";
     return pathname === href || pathname.startsWith(`${href}/`);
   };
+  const desktopLinkClass = (href: string) =>
+    cn(
+      "relative rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground",
+      isActiveHref(href) &&
+        "text-primary after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-primary",
+    );
 
   const isActiveProducts = isActiveHref("/products") || pathname.startsWith("/divisions/");
   const isActiveServices = isActiveHref("/services");
@@ -62,8 +68,8 @@ export function Navbar() {
   };
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-50 w-full border-b border-border bg-background/70 backdrop-blur-lg supports-backdrop-filter:bg-background/60 transition-all duration-300">
-      <nav className="mx-auto flex w-full max-w-[1400px] items-center justify-between gap-4 px-4 py-2 md:px-6 md:py-2.5 lg:px-8">
+    <header ref={headerRef} className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/95 shadow-sm shadow-primary/5 backdrop-blur-lg transition-all duration-300">
+      <nav className="mx-auto flex w-full max-w-[1400px] items-center justify-between gap-4 px-4 py-2.5 md:px-6 md:py-3 lg:px-8">
         <Link href="/" className="group flex shrink-0 items-center">
           <>
             <Image
@@ -89,13 +95,13 @@ export function Navbar() {
         <div className="hidden items-center gap-0.5 lg:flex">
           <Link
             href="/"
-            className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
+            className={desktopLinkClass("/")}
           >
             Home
           </Link>
           <Link
             href="/about-us"
-            className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
+            className={desktopLinkClass("/about-us")}
           >
             About
           </Link>
@@ -111,7 +117,7 @@ export function Navbar() {
               }
             }}
           >
-            <div className="flex items-center rounded-md text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground">
+            <div className={cn("flex items-center rounded-md text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground", isActiveProducts && "text-primary")}>
               <Link href="/products" className="rounded-l-md px-3 py-2 transition-colors hover:text-foreground">
                 Products
               </Link>
@@ -173,7 +179,7 @@ export function Navbar() {
               }
             }}
           >
-            <div className="flex items-center rounded-md text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground">
+            <div className={cn("flex items-center rounded-md text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground", isActiveServices && "text-primary")}>
               <Link href="/services" className="rounded-l-md px-3 py-2 transition-colors hover:text-foreground">
                 Services
               </Link>
@@ -223,25 +229,28 @@ export function Navbar() {
 
           <Link
             href="/conditions"
-            className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
+            className={desktopLinkClass("/conditions")}
           >
             Conditions
           </Link>
           <Link
             href="/molecules"
-            className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
+            className={desktopLinkClass("/molecules")}
           >
             Molecules
           </Link>
           <Link
             href="/patient-assistance-programs"
-            className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
+            className={desktopLinkClass("/patient-assistance-programs")}
           >
             Assistance
           </Link>
 
-          <Link className={cn(buttonVariants(), "ml-2")} href="/contact-us">
+          <Link className={cn(buttonVariants(), "ml-2 rounded-full px-4")} href="/contact-us">
             Contact us
+          </Link>
+          <Link href="/products" aria-label="Search medicines" className="inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-primary">
+            <Search className="size-4" aria-hidden />
           </Link>
           <div className="ml-2 border-l border-border pl-2">
             <ThemeToggle />
@@ -250,6 +259,9 @@ export function Navbar() {
 
         <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggle />
+          <Link href="/products" aria-label="Search medicines" className="inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-primary">
+            <Search className="size-4" aria-hidden />
+          </Link>
           <button
             type="button"
             className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-background text-foreground shadow-xs"

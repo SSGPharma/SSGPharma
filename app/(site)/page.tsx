@@ -13,10 +13,7 @@ import { getCachedHomepageProducts } from "@/lib/catalog-data";
 import { getCachedConditions } from "@/lib/conditions-data";
 
 const pillars = [
-  {
-    title: "Nationwide reach",
-    body: "Reliable dispatch across India so your ward does not stall on a single SKU.",
-  },
+  { title: "India-wide reach", body: "Reliable dispatch across India so your ward does not stall on a single SKU." },
   {
     title: "Quality first",
     body: "Cold-chain aware handling where it matters, paperwork you can file with confidence.",
@@ -26,8 +23,8 @@ const pillars = [
     body: "Hard-to-find molecules and chronic-care lines, not just fast-moving boxes.",
   },
   {
-    title: "Human support",
-    body: "You reach a person who understands formularies, not a ticket black hole.",
+    title: "Responsive support",
+    body: "You reach a person who understands formularies and specialty medicine requirements.",
   },
 ];
 
@@ -50,34 +47,32 @@ export default async function HomePage() {
     <>
       <Hero />
 
+      <section className="w-full border-b border-border/40 bg-background py-12 md:py-16">
+        <div className="mx-auto grid max-w-[1400px] gap-10 px-4 md:grid-cols-2 md:items-center md:gap-16 md:px-8">
+          <div className="public-surface relative order-2 aspect-[1691/930] w-full overflow-hidden md:order-1">
+            <Image src="/homepage-mid.png" alt="Healthcare procurement and pharmacy coordination" fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
+          </div>
+          <FadeIn className="order-1 md:order-2">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Our commitment</p>
+            <h2 className="mt-3 max-w-xl text-3xl font-bold leading-tight tracking-tight md:text-4xl lg:text-5xl">
+              Built for hospitals, distributors, and serious pharmacies
+            </h2>
+            <p className="mt-5 text-base leading-relaxed text-muted-foreground md:text-lg">
+              We are not trying to be the loudest name online — we are trying to be the supplier you message when the patient
+              is already on the bed and the clock is ticking.
+            </p>
+            <Link href="/about-us" className="mt-6 inline-flex items-center gap-2 rounded-full border border-primary/25 px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">
+              About SSG Pharma <span aria-hidden>→</span>
+            </Link>
+          </FadeIn>
+        </div>
+      </section>
+
       <StatsSection productCount={productCount} />
 
       <HomepageSearchSection products={products} />
 
-      <section className="w-full border-b border-border/40 bg-background py-16 md:py-24">
-        <div className="mx-auto grid max-w-[1400px] gap-12 px-4 md:grid-cols-2 md:items-center md:gap-16 md:px-8">
-          <FadeIn>
-            <h2 className="font-[family-name:var(--font-display)] text-3xl tracking-tight md:text-4xl lg:text-5xl">
-              Built for hospitals, distributors, and serious pharmacies
-            </h2>
-            <p className="mt-5 text-lg text-muted-foreground leading-relaxed">
-              We are not trying to be the loudest name online — we are trying to be the supplier you message when the patient
-              is already on the bed and the clock is ticking.
-            </p>
-          </FadeIn>
-          <div className="relative aspect-[1691/930] w-full overflow-hidden rounded-2xl border border-border shadow-lg">
-            <Image
-              src="/homepage-mid.png"
-              alt="Healthcare procurement and pharmacy coordination"
-              fill
-              className="object-contain"
-              sizes="(max-width: 768px) 100vw, 50vw"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="w-full bg-muted/25 py-16 md:py-24">
+      <section className="w-full bg-muted/25 py-12 md:py-16">
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
           <StaggerList className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {pillars.map((p) => (
@@ -92,28 +87,29 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="w-full py-16 md:py-20">
+      <section className="w-full py-12 md:py-16">
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Browse by condition</p>
-              <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl tracking-tight md:text-4xl">
+              <h2 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">
                 Find medicines for your therapy area
               </h2>
+              <p className="mt-3 max-w-2xl text-muted-foreground">Browse the active conditions and therapy areas linked to our medicine catalogue.</p>
             </div>
             <Link href="/conditions" className="hidden text-sm font-semibold text-primary hover:underline sm:block">
               View all conditions →
             </Link>
           </div>
           {conditions.length > 0 ? (
-            <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
               {conditions.slice(0, 12).map((condition) => (
                 <Link
                   key={condition.id}
                   href={`/conditions/${condition.slug}`}
-                  className="rounded-2xl border border-border/80 bg-card px-4 py-5 text-center text-sm font-semibold shadow-xs transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+                  className="public-surface group flex min-h-24 items-center justify-center px-4 py-5 text-center text-sm font-semibold transition hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-lg"
                 >
-                  {condition.name}
+                  <span className="transition-colors group-hover:text-primary">{condition.name}</span>
                 </Link>
               ))}
             </div>
@@ -124,10 +120,10 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="w-full py-16 md:py-24">
+      <section className="w-full py-12 md:py-16">
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
           <FadeIn>
-            <h2 className="font-[family-name:var(--font-display)] text-3xl tracking-tight md:text-4xl">Medicine Categories</h2>
+            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Medicine Categories</h2>
             <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
               All <strong className="font-medium text-foreground">medicines</strong> are sourced from certified suppliers to ensure quality and safety.
              Choose from a variety of healthcare essentials backed by trusted pharmaceutical standards.
@@ -138,7 +134,7 @@ export default async function HomePage() {
               <FadeIn key={d.slug} delay={i * 0.05}>
                 <Link
                   href={`/divisions/${d.slug}`}
-                  className="group block overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-lg"
+                  className="public-surface group block overflow-hidden transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-lg"
                 >
                   <div className="relative aspect-[16/10] w-full">
                     <Image
@@ -149,7 +145,7 @@ export default async function HomePage() {
                       sizes="(max-width: 768px) 100vw, 33vw"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
-                    <span className="absolute bottom-3 left-4 font-[family-name:var(--font-display)] text-xl text-foreground">
+                    <span className="absolute bottom-3 left-4 text-xl font-bold text-foreground">
                       {d.title}
                     </span>
                   </div>

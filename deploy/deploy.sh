@@ -36,7 +36,6 @@ echo "=== Building for production ==="
 export NEXT_DEPLOYMENT_ID="${NEXT_DEPLOYMENT_ID:-$(git rev-parse --short HEAD)-$(date +%s)}"
 rm -rf .next
 pnpm build:standalone
-node scripts/standalone-setup.mjs
 
 echo "=== Reloading application on port ${APP_PORT} ==="
 APP_PORT="$APP_PORT" pm2 startOrReload deploy/ecosystem.config.cjs --env production
