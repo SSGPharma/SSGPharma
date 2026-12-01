@@ -5,7 +5,6 @@ export const conditionCardSelect = {
   id: true,
   name: true,
   slug: true,
-  shortDescription: true,
   imageUrl: true,
   sortOrder: true,
   _count: {
@@ -34,8 +33,6 @@ export const getCachedConditionPage = unstable_cache(
         id: true,
         name: true,
         slug: true,
-        shortDescription: true,
-        description: true,
         imageUrl: true,
         updatedAt: true,
         products: {

@@ -50,6 +50,7 @@ type CategoryRecord = {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  _count?: { products: number };
 };
 
 type ProductRecord = {
@@ -536,6 +537,7 @@ export function AdminDashboard() {
   const [moleculeSlugEdited, setMoleculeSlugEdited] = useState(false);
   const [productSearch, setProductSearch] = useState("");
   const [moleculeSearch, setMoleculeSearch] = useState("");
+  const [categorySearch, setCategorySearch] = useState("");
   const [moleculePublishedFilter, setMoleculePublishedFilter] = useState<"all" | "yes" | "no">("all");
   const [moleculeDateFilter, setMoleculeDateFilter] = useState<"any" | "today" | "7d" | "month" | "year">("any");
 
@@ -559,6 +561,10 @@ export function AdminDashboard() {
 
   const deferredProductSearch = useDeferredValue(productSearch.trim().toLowerCase());
   const deferredMoleculeSearch = useDeferredValue(moleculeSearch.trim().toLowerCase());
+  const filteredCategories = categories.filter((category) => {
+    const query = categorySearch.trim().toLowerCase();
+    return !query || category.name.toLowerCase().includes(query) || category.slug.toLowerCase().includes(query);
+  });
 
   useEffect(() => {
     void Promise.all([loadProducts(), loadMolecules(), loadCategories(), loadConditions(), loadContacts(), loadContactConfig()]);
@@ -993,7 +999,12 @@ export function AdminDashboard() {
   }
 
   async function deleteCategory(id: string) {
-    if (!window.confirm("Delete this category?")) return;
+    const category = categories.find((item) => item.id === id);
+    const productCount = category?._count?.products ?? 0;
+    const consequence = productCount > 0
+      ? `${productCount} ${productCount === 1 ? "product will" : "products will"} remain in the catalog but become uncategorized.`
+      : "This category has no assigned products.";
+    if (!window.confirm(`Delete "${category?.name ?? "this category"}"? ${consequence}`)) return;
 
     setCategorySaving(true);
     setCategoryBanner(null);
@@ -2341,15 +2352,30 @@ export function AdminDashboard() {
 
             <BannerNotice banner={categoryBanner} />
 
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <Input
+                value={categorySearch}
+                onChange={(event) => setCategorySearch(event.target.value)}
+                placeholder="Search category name or slug"
+                aria-label="Search categories"
+                className={`max-w-md ${fieldClassName}`}
+              />
+              <p className="text-sm text-gray-500">
+                Showing {filteredCategories.length} of {categories.length} categories
+              </p>
+            </div>
+
             {categoriesState === "loading" ? (
-              <TableSkeleton columns={3} />
+              <TableSkeleton columns={6} />
             ) : (
-              <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+              <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
                     <tr className="text-left text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
                       <th className="px-6 py-4">Name</th>
                       <th className="px-6 py-4">Slug</th>
+                      <th className="px-6 py-4 text-center">Products</th>
+                      <th className="px-6 py-4 text-center">Status</th>
                       <th className="px-6 py-4">Description</th>
                       <th className="px-6 py-4 text-right">Actions</th>
                     </tr>
@@ -2357,8 +2383,8 @@ export function AdminDashboard() {
                   <tbody className="divide-y divide-gray-100">
                     {isAddingCategory ? (
                       <tr className="bg-[#0D7377]/5">
-                        <td colSpan={4} className="px-6 py-4">
-                          <form onSubmit={saveCategory} className="grid gap-4 lg:grid-cols-[1fr_1fr_1.5fr_auto] lg:items-start">
+                        <td colSpan={6} className="px-6 py-4">
+                          <form onSubmit={saveCategory} className="grid gap-4 lg:grid-cols-[minmax(150px,1fr)_minmax(150px,1fr)_minmax(200px,1.5fr)_auto] lg:items-start">
                             <Input
                               value={categoryForm.name}
                               onChange={(event) =>
@@ -2383,7 +2409,15 @@ export function AdminDashboard() {
                               placeholder="Description"
                               className={fieldClassName}
                             />
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <label className="flex items-center gap-2 text-sm text-gray-700">
+                                <input
+                                  type="checkbox"
+                                  checked={categoryForm.isActive}
+                                  onChange={(event) => setCategoryForm((current) => ({ ...current, isActive: event.target.checked }))}
+                                />
+                                Active
+                              </label>
                               <Button type="submit" className="bg-[#0D7377] text-white hover:bg-[#0b6669]" disabled={categorySaving}>
                                 {categorySaving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
                               </Button>
@@ -2396,11 +2430,25 @@ export function AdminDashboard() {
                       </tr>
                     ) : null}
 
-                    {categories.map((category) => (
+                    {filteredCategories.length === 0 && !isAddingCategory ? (
+                      <tr>
+                        <td colSpan={6} className="px-6 py-8 text-center text-sm text-gray-500">
+                          {categories.length === 0 ? "No categories yet. Add one to organize products." : "No categories match your search."}
+                        </td>
+                      </tr>
+                    ) : null}
+
+                    {filteredCategories.map((category) => (
                       <Fragment key={category.id}>
                         <tr>
                           <td className="px-6 py-4 font-medium text-gray-900">{category.name}</td>
                           <td className="px-6 py-4 text-sm text-gray-600">{category.slug}</td>
+                          <td className="px-6 py-4 text-center text-sm text-gray-600">{category._count?.products ?? 0}</td>
+                          <td className="px-6 py-4 text-center">
+                            <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${category.isActive ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-600"}`}>
+                              {category.isActive ? "Active" : "Inactive"}
+                            </span>
+                          </td>
                           <td className="px-6 py-4 text-sm text-gray-600">{category.description || "No description"}</td>
                           <td className="px-6 py-4">
                             <div className="flex justify-end gap-2">
@@ -2417,8 +2465,8 @@ export function AdminDashboard() {
                         </tr>
                         {editingCategoryId === category.id ? (
                           <tr className="bg-[#0D7377]/5">
-                            <td colSpan={4} className="px-6 py-4">
-                              <form onSubmit={saveCategory} className="grid gap-4 lg:grid-cols-[1fr_1fr_1.5fr_auto] lg:items-start">
+                            <td colSpan={6} className="px-6 py-4">
+                              <form onSubmit={saveCategory} className="grid gap-4 lg:grid-cols-[minmax(150px,1fr)_minmax(150px,1fr)_minmax(200px,1.5fr)_auto] lg:items-start">
                                 <Input
                                   value={categoryForm.name}
                                   onChange={(event) =>
@@ -2440,7 +2488,15 @@ export function AdminDashboard() {
                                   onChange={(event) => setCategoryForm((current) => ({ ...current, description: event.target.value }))}
                                   className={fieldClassName}
                                 />
-                                <div className="flex gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <label className="flex items-center gap-2 text-sm text-gray-700">
+                                    <input
+                                      type="checkbox"
+                                      checked={categoryForm.isActive}
+                                      onChange={(event) => setCategoryForm((current) => ({ ...current, isActive: event.target.checked }))}
+                                    />
+                                    Active
+                                  </label>
                                   <Button type="submit" className="bg-[#0D7377] text-white hover:bg-[#0b6669]" disabled={categorySaving}>
                                     {categorySaving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
                                   </Button>

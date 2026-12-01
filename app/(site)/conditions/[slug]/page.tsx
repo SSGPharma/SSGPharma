@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const condition = await getCachedConditionPage(slug);
   if (!condition) return {};
-  const description = condition.shortDescription || condition.description || `Browse medicines for ${condition.name}.`;
+  const description = `Browse medicines for ${condition.name} from SSG Pharma.`;
   const url = `${getSiteUrl()}/conditions/${condition.slug}`;
   return {
     title: `${condition.name} medicines`,
@@ -40,11 +40,9 @@ export default async function ConditionDetailPage({ params }: Props) {
           <div className="py-2">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Therapy area</p>
             <h1 className="mt-3 max-w-4xl text-4xl font-bold leading-tight md:text-5xl lg:text-6xl">{condition.name}</h1>
-            {(condition.shortDescription || condition.description) ? (
-              <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground md:text-lg">
-                {condition.shortDescription || condition.description}
-              </p>
-            ) : null}
+            <p className="mt-4 text-sm font-medium text-muted-foreground">
+              {condition.products.length} {condition.products.length === 1 ? "medicine" : "medicines"}
+            </p>
             <Link href="/quote" className="mt-7 inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90">
               Request a quote
             </Link>

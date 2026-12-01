@@ -41,3 +41,11 @@
 - Verified with `pnpm lint`, `pnpm exec tsc --noEmit`, and `pnpm build`.
 - No database schema/migration changes, staging, or commits were made for Part B.
 - Follow-up polish: removed the capsule-shaped hero eyebrow called out as AI-looking, tightened shared public page and homepage spacing, and removed a duplicate standalone asset-copy step from `deploy/deploy.sh`. The local `.next` cache had grown to 723 MB (226 MB of Turbopack cache); after stopping the dev process and clearing this generated directory, free disk increased from 130 MB to 4.7 GB. Public assets total 6.6 MB and the standalone runtime is 108 MB. `pnpm lint`, `pnpm exec tsc --noEmit`, `bash -n deploy/deploy.sh`, and `pnpm build` pass.
+
+### 2026-12-01 — Conditions admin and public experience
+- Reworked condition editing to remove description fields, separate assigned medicines from the searchable catalog, and support per-item removal, clearing assignments, category filtering, and adding all visible medicines.
+- Improved category management with search, product counts, active status editing, and clearer deletion behavior; category deletion leaves products in the catalog.
+- Updated public condition cards to display high-contrast condition names and removed description text from condition listing and detail pages.
+- Reduced public condition queries to only the fields needed by the updated pages.
+- Verified with targeted ESLint, `pnpm exec tsc --noEmit`, `pnpm build`, and `git diff --check`. The local database has no published conditions, so populated-condition visual verification was not possible.
+- Changes remain unstaged and uncommitted on `feat/condition-admin-experience`.

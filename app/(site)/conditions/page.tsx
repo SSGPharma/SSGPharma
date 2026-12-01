@@ -31,14 +31,14 @@ export default async function ConditionsPage() {
             No condition listings are published yet.
           </p>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <div className="flex flex-wrap justify-center gap-6">
             {conditions.map((condition) => (
               <Link
                 key={condition.id}
                 href={`/conditions/${condition.slug}`}
-                className="public-surface group overflow-hidden transition-all hover:-translate-y-1 hover:border-primary/35 hover:shadow-xl"
+                className="public-surface group w-full max-w-[320px] overflow-hidden transition-all hover:-translate-y-1 hover:border-primary/35 hover:shadow-xl"
               >
-                <div className="relative h-44 bg-secondary/60">
+                <div className="relative h-40 overflow-hidden bg-secondary/60 sm:h-44">
                   <ManagedImage
                     src={condition.imageUrl || marketingImages.catalog}
                     alt=""
@@ -46,16 +46,12 @@ export default async function ConditionsPage() {
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-foreground/35 to-transparent" />
-                  <span className="absolute bottom-3 left-4 right-4 text-lg font-bold text-white">{condition.name}</span>
                 </div>
                 <div className="p-5">
-                  {condition.shortDescription ? (
-                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-                      {condition.shortDescription}
-                    </p>
-                  ) : <p className="mt-2 text-sm text-muted-foreground">Browse medicines in this therapy area.</p>}
-                  <p className="mt-4 text-xs font-semibold text-primary">
+                  <h2 className="text-lg font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
+                    {condition.name}
+                  </h2>
+                  <p className="mt-2 text-sm font-medium text-muted-foreground">
                     {condition._count.products} {condition._count.products === 1 ? "medicine" : "medicines"}
                   </p>
                 </div>
