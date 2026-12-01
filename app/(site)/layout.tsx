@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { TopBar } from "@/components/web/top-bar";
 import { Navbar } from "@/components/web/navbar";
 import { SiteFooter } from "@/components/web/footer";
@@ -8,6 +9,7 @@ import { defaultPublicContactConfig, getContactConfig } from "@/lib/contact-conf
 export const revalidate = 3600;
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  await connection();
   const contactConfig = await getContactConfig().catch(() => defaultPublicContactConfig);
   const primaryPhone = contactConfig.phones[0]?.value ?? defaultPublicContactConfig.phones[0]?.value ?? "";
   const primaryEmail = contactConfig.emails[0]?.value ?? defaultPublicContactConfig.emails[0]?.value ?? "";
