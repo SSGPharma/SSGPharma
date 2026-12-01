@@ -98,6 +98,16 @@ const getProductPageData = unstable_cache(async (slug: string) => {
           },
         },
       },
+      conditions: {
+        select: {
+          condition: {
+            select: {
+              name: true,
+              slug: true,
+            },
+          },
+        },
+      },
     },
   });
 
@@ -484,6 +494,19 @@ export default async function ProductDetailPage({ params }: Props) {
                 <h1 className="font-(family-name:--font-display) text-4xl tracking-tight text-foreground md:text-5xl lg:text-6xl">
                   {product.name}
                 </h1>
+                {product.conditions.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {product.conditions.map(({ condition }) => (
+                      <Link
+                        key={condition.slug}
+                        href={`/conditions/${condition.slug}`}
+                        className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:border-primary/40"
+                      >
+                        {condition.name}
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
                 <div className="space-y-1 text-sm text-foreground/80 md:text-base">
                   {product.manufacturer ? <p>By {product.manufacturer}</p> : null}
                   {product.dosage ? <p>{product.dosage}</p> : null}

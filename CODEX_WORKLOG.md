@@ -13,6 +13,15 @@
 
 ## Notes
 
+### 2026-12-01 — Part A: conditions feature
+- Synced `main` and created `feature/conditions-ui-revamp`.
+- Raised molecule name and synonyms validation limits to 512 characters and added matching molecule-form `maxLength` values.
+- Added the `Condition` and explicit `ConditionProduct` Prisma models, migration, idempotent starter seed, condition admin CRUD and medicine assignments.
+- Added condition assignment support to product create/edit APIs and the admin product form.
+- Added public `/conditions` and `/conditions/[slug]` pages, navigation, homepage browse section, sitemap entries, footer condition links, and product detail condition chips.
+- Verified `pnpm lint`, `pnpm tsc --noEmit`, and `DATABASE_URL='file:./dev.db' pnpm build`.
+- Applied the migration and seed to local SQLite and tested the migration against a database copy.
+
 - `lib/prisma.ts` already exists and is the shared Prisma singleton.
 - The live auth flow used a session cookie plus `ADMIN_PASSWORD` in `.env`, while `AdminUser` existed in Prisma but was not wired into login.
 - Public catalog pages still referenced a removed `Medicine` Prisma model and old `imageUrl` / `inStock` fields.

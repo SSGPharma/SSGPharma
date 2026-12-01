@@ -222,6 +222,12 @@ export function Navbar() {
           </div>
 
           <Link
+            href="/conditions"
+            className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
+          >
+            Conditions
+          </Link>
+          <Link
             href="/molecules"
             className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
           >
@@ -359,6 +365,9 @@ export function Navbar() {
 
               <Link href="/molecules" className={mobileLinkClass(isActiveHref("/molecules"))} onClick={closeMobileMenu}>
                 Molecules
+              </Link>
+              <Link href="/conditions" className={mobileLinkClass(isActiveHref("/conditions"))} onClick={closeMobileMenu}>
+                Conditions
               </Link>
               <Link
                 href="/patient-assistance-programs"

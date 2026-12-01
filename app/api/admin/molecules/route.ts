@@ -21,7 +21,7 @@ export async function GET() {
   try {
     const molecules = await prisma.molecule.findMany({
       orderBy: { name: "asc" },
-      take: 200,
+      take: 1000,
       select: {
         id: true,
         name: true,

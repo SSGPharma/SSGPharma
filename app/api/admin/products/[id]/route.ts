@@ -10,8 +10,10 @@ type RouteContext = { params: Promise<{ id: string }> };
 
 function revalidateProductPaths(slug?: string) {
   revalidateTag("products", "max");
+  revalidateTag("conditions", "max");
   revalidatePath("/");
   revalidatePath("/products");
+  revalidatePath("/conditions");
   for (const division of productDivisions) {
     revalidatePath(`/divisions/${division.slug}`);
   }
@@ -35,6 +37,11 @@ export async function GET(
         molecules: {
           include: {
             molecule: true,
+          },
+        },
+        conditions: {
+          include: {
+            condition: true,
           },
         },
       },
@@ -72,6 +79,7 @@ export async function PATCH(
     const {
       categoryId,
       moleculeIds,
+      conditionIds,
       mrpPaise,
       priceSuffix,
       mrpSuffix,
@@ -132,6 +140,19 @@ export async function PATCH(
           });
         }
       }
+      if (conditionIds !== undefined) {
+        await tx.conditionProduct.deleteMany({
+          where: { productId: id },
+        });
+        if (conditionIds.length > 0) {
+          await tx.conditionProduct.createMany({
+            data: conditionIds.map((conditionId) => ({
+              productId: id,
+              conditionId,
+            })),
+          });
+        }
+      }
 
       return tx.product.findUniqueOrThrow({
         where: { id },
@@ -140,6 +161,11 @@ export async function PATCH(
           molecules: {
             include: {
               molecule: true,
+            },
+          },
+          conditions: {
+            include: {
+              condition: true,
             },
           },
         },

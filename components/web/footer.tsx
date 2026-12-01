@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { defaultPublicContactConfig, formatBusinessDays, formatBusinessHours, formatMailtoHref, formatPhoneHref } from "@/lib/contact-config";
 import { productDivisions, serviceLines } from "@/lib/divisions";
+import { getCachedConditions } from "@/lib/conditions-data";
 
 const policyLinks = [
   { label: "Privacy Policy", href: "/privacy-policy" },
@@ -10,8 +11,9 @@ const policyLinks = [
   { label: "Shipping Policy", href: "/shipping-policy" },
 ];
 
-export function SiteFooter() {
+export async function SiteFooter() {
   const contactConfig = defaultPublicContactConfig;
+  const conditions = await getCachedConditions().catch(() => []);
   const uniqueEmails = contactConfig.emails.filter(
     (email, index, emails) => emails.findIndex((candidate) => candidate.value === email.value) === index,
   );
@@ -31,6 +33,24 @@ export function SiteFooter() {
               {formatBusinessDays(contactConfig)} · {formatBusinessHours(contactConfig)}
             </p>
           </div>
+        </div>
+
+        <div className="space-y-3 text-sm">
+          <p className="font-medium text-foreground">Conditions</p>
+          <ul className="space-y-2 text-foreground/72">
+            {conditions.slice(0, 8).map((condition) => (
+              <li key={condition.id}>
+                <Link className="transition-colors duration-200 hover:text-foreground" href={`/conditions/${condition.slug}`}>
+                  {condition.name}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link className="font-medium text-primary hover:underline" href="/conditions">
+                View all conditions
+              </Link>
+            </li>
+          </ul>
         </div>
 
         <div className="space-y-3 text-sm">

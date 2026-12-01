@@ -16,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/services",
     "/contact-us",
     "/molecules",
+    "/conditions",
     "/patient-assistance-programs",
     "/privacy-policy",
     "/terms-and-conditions",
@@ -38,6 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let medicineRoutes: MetadataRoute.Sitemap = [];
   let moleculeRoutes: MetadataRoute.Sitemap = [];
+  let conditionRoutes: MetadataRoute.Sitemap = [];
   try {
     const meds = await prisma.product.findMany({
       select: { slug: true, updatedAt: true },
@@ -62,10 +64,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.82,
     }));
+
+    const conditions = await prisma.condition.findMany({
+      where: { isPublished: true },
+      select: { slug: true, updatedAt: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    });
+    conditionRoutes = conditions.map((condition) => ({
+      url: `${base}/conditions/${condition.slug}`,
+      lastModified: condition.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.82,
+    }));
   } catch (error) {
     console.error("Sitemap DB query failed:", error);
     // DB missing in CI / edge cases — still ship static URLs
   }
 
-  return [...staticRoutes, ...medicineRoutes, ...moleculeRoutes];
+  return [...staticRoutes, ...medicineRoutes, ...moleculeRoutes, ...conditionRoutes];
 }

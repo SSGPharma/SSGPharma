@@ -10,6 +10,7 @@ import { FadeIn } from "@/components/motion/fade-in";
 import { StaggerItem, StaggerList } from "@/components/motion/stagger-list";
 import { productDivisions } from "@/lib/divisions";
 import { getCachedHomepageProducts } from "@/lib/catalog-data";
+import { getCachedConditions } from "@/lib/conditions-data";
 
 const pillars = [
   {
@@ -43,6 +44,7 @@ export default async function HomePage() {
     console.error("Failed to load homepage products", error);
     return { products: [], productCount: 0 };
   });
+  const conditions = await getCachedConditions().catch(() => []);
 
   return (
     <>
@@ -87,6 +89,38 @@ export default async function HomePage() {
               </StaggerItem>
             ))}
           </StaggerList>
+        </div>
+      </section>
+
+      <section className="w-full py-16 md:py-20">
+        <div className="mx-auto max-w-[1400px] px-4 md:px-8">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Browse by condition</p>
+              <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl tracking-tight md:text-4xl">
+                Find medicines for your therapy area
+              </h2>
+            </div>
+            <Link href="/conditions" className="hidden text-sm font-semibold text-primary hover:underline sm:block">
+              View all conditions →
+            </Link>
+          </div>
+          {conditions.length > 0 ? (
+            <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              {conditions.slice(0, 12).map((condition) => (
+                <Link
+                  key={condition.id}
+                  href={`/conditions/${condition.slug}`}
+                  className="rounded-2xl border border-border/80 bg-card px-4 py-5 text-center text-sm font-semibold shadow-xs transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+                >
+                  {condition.name}
+                </Link>
+              ))}
+            </div>
+          ) : null}
+          <Link href="/conditions" className="mt-6 block text-sm font-semibold text-primary hover:underline sm:hidden">
+            View all conditions →
+          </Link>
         </div>
       </section>
 

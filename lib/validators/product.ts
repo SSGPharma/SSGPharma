@@ -37,6 +37,7 @@ export const createProductSchema = z.object({
   imageUrl2: nullableImageReferenceSchema,
   imageUrl3: nullableImageReferenceSchema,
   moleculeIds: z.array(z.string()).optional().default([]),
+  conditionIds: z.array(z.string()).optional().default([]),
 });
 
 export const updateProductSchema = createProductSchema.partial();

@@ -8,8 +8,10 @@ import { createProductSchema } from "@/lib/validators/product";
 
 function revalidateProductPaths(slug?: string) {
   revalidateTag("products", "max");
+  revalidateTag("conditions", "max");
   revalidatePath("/");
   revalidatePath("/products");
+  revalidatePath("/conditions");
   for (const division of productDivisions) {
     revalidatePath(`/divisions/${division.slug}`);
   }
@@ -31,9 +33,14 @@ export async function GET() {
             molecule: true,
           },
         },
+        conditions: {
+          include: {
+            condition: true,
+          },
+        },
       },
       orderBy: { createdAt: "desc" },
-      take: 200,
+      take: 1000,
     });
     return NextResponse.json(products);
   } catch (error) {
@@ -56,6 +63,7 @@ export async function POST(req: NextRequest) {
     const {
       categoryId,
       moleculeIds,
+      conditionIds,
       ...productData
     } = validated;
 
@@ -87,6 +95,14 @@ export async function POST(req: NextRequest) {
           })),
         });
       }
+      if (conditionIds && conditionIds.length > 0) {
+        await tx.conditionProduct.createMany({
+          data: conditionIds.map((conditionId) => ({
+            productId: created.id,
+            conditionId,
+          })),
+        });
+      }
 
       return tx.product.findUniqueOrThrow({
         where: { id: created.id },
@@ -95,6 +111,11 @@ export async function POST(req: NextRequest) {
           molecules: {
             include: {
               molecule: true,
+            },
+          },
+          conditions: {
+            include: {
+              condition: true,
             },
           },
         },
