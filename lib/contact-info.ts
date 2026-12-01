@@ -62,7 +62,7 @@ export const defaultPhones = [
     priority: 100,
   },
   {
-    value: "+91 9773555488",
+    value: "+91 9599555659",
     purpose: "sales",
     description: "Vikram",
     isActive: true,

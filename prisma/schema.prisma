@@ -181,7 +181,7 @@ model ContactPhone {
   id             String   @id @default(cuid())
   configId       String
   config         ContactConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
-  value          String   // e.g. "+91 8826238904" or "+91 9773555488"
+  value          String   // e.g. "+91 8826238904" or "+91 9599555659"
   purpose        String   // "sales", "support", "procurement", "emergency"
   description    String?  // e.g. "Gagan - Procurement Desk" or "Vikram - Sales Desk"
   isActive       Boolean  @default(true)
