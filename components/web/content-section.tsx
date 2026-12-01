@@ -14,13 +14,13 @@ export function ContentSection({
     padding === "none"
       ? ""
       : padding === "sm"
-        ? "p-5 md:p-6"
+        ? "p-4 md:p-5"
         : padding === "lg"
-          ? "p-8 md:p-12 lg:p-14"
-          : "p-8 md:p-10 lg:p-12";
+          ? "p-7 md:p-9 lg:p-11"
+          : "p-6 md:p-8 lg:p-10";
 
   return (
-    <section className={cn("overflow-hidden rounded-2xl border-2 border-border bg-card/70 shadow-sm backdrop-blur-sm", pad, className)}>
+    <section className={cn("public-surface overflow-hidden", pad, className)}>
       {children}
     </section>
   );

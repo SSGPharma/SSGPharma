@@ -28,6 +28,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { ContactConfigManager } from "@/components/admin/contact-config-manager";
+import { ConditionsManager } from "@/components/admin/conditions-manager";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -36,7 +37,7 @@ import { ManagedImage } from "@/components/web/managed-image";
 import type { ContactConfigRecord } from "@/lib/contact-config";
 import { slugify } from "@/lib/slug";
 
-type TabId = "dashboard" | "products" | "molecules" | "categories" | "contacts" | "settings";
+type TabId = "dashboard" | "products" | "molecules" | "conditions" | "categories" | "contacts" | "settings";
 type LoadState = "idle" | "loading" | "ready" | "error";
 type SubmitMode = "save" | "save-add-another" | "save-continue";
 type Banner = { type: "success" | "error"; text: string } | null;
@@ -83,6 +84,14 @@ type ProductRecord = {
   createdAt: string;
   updatedAt: string;
   molecules?: Array<{ moleculeId: string }>;
+  conditions?: Array<{ conditionId: string }>;
+};
+
+type ConditionOption = {
+  id: string;
+  name: string;
+  slug: string;
+  isPublished: boolean;
 };
 
 type MoleculeRecord = {
@@ -128,6 +137,7 @@ type ProductFormState = {
   packSize: string;
   salts: string;
   moleculeIds: string[];
+  conditionIds: string[];
   description: string;
   keyBenefits: string;
   goodToKnow: string;
@@ -199,6 +209,7 @@ const tabs: Array<{ id: TabId; label: string; icon: typeof Boxes }> = [
   { id: "dashboard", label: "Dashboard", icon: Boxes },
   { id: "products", label: "Products", icon: Boxes },
   { id: "molecules", label: "Molecules", icon: FlaskConical },
+  { id: "conditions", label: "Conditions", icon: FolderTree },
   { id: "categories", label: "Categories", icon: FolderTree },
   { id: "contacts", label: "Contacts", icon: Mail },
   { id: "settings", label: "Settings", icon: Settings },
@@ -232,6 +243,7 @@ function emptyProductForm(): ProductFormState {
     packSize: "",
     salts: "",
     moleculeIds: [],
+    conditionIds: [],
     description: "",
     keyBenefits: "",
     goodToKnow: "",
@@ -492,6 +504,7 @@ export function AdminDashboard() {
   const [products, setProducts] = useState<ProductRecord[]>([]);
   const [molecules, setMolecules] = useState<MoleculeRecord[]>([]);
   const [categories, setCategories] = useState<CategoryRecord[]>([]);
+  const [conditionOptions, setConditionOptions] = useState<ConditionOption[]>([]);
   const [contacts, setContacts] = useState<ContactRecord[]>([]);
   const [contactConfig, setContactConfig] = useState<ContactConfigRecord | null>(null);
 
@@ -548,8 +561,17 @@ export function AdminDashboard() {
   const deferredMoleculeSearch = useDeferredValue(moleculeSearch.trim().toLowerCase());
 
   useEffect(() => {
-    void Promise.all([loadProducts(), loadMolecules(), loadCategories(), loadContacts(), loadContactConfig()]);
+    void Promise.all([loadProducts(), loadMolecules(), loadCategories(), loadConditions(), loadContacts(), loadContactConfig()]);
   }, []);
+
+  async function loadConditions() {
+    try {
+      const data = await fetchJson<ConditionOption[]>("/api/admin/conditions");
+      setConditionOptions(data);
+    } catch {
+      setDashboardBanner({ type: "error", text: "Conditions could not be loaded." });
+    }
+  }
 
   async function loadProducts() {
     setProductsState("loading");
@@ -643,6 +665,7 @@ export function AdminDashboard() {
       packSize: product.packSize ?? "",
       salts: product.salts ?? "",
       moleculeIds: product.molecules?.map((entry) => entry.moleculeId) ?? [],
+      conditionIds: product.conditions?.map((entry) => entry.conditionId) ?? [],
       description: product.description ?? "",
       keyBenefits: product.keyBenefits ?? "",
       goodToKnow: product.goodToKnow ?? "",
@@ -790,6 +813,7 @@ export function AdminDashboard() {
       packSize: productForm.packSize.trim() || undefined,
       salts: productForm.salts.trim() || undefined,
       moleculeIds: productForm.moleculeIds,
+      conditionIds: productForm.conditionIds,
       description: productForm.description.trim() || undefined,
       keyBenefits: productForm.keyBenefits.trim() || undefined,
       goodToKnow: productForm.goodToKnow.trim() || undefined,
@@ -1671,6 +1695,39 @@ export function AdminDashboard() {
                         )}
                       </div>
                     </div>
+                    <div className="space-y-2 md:col-span-2">
+                      <label className="text-sm font-medium text-gray-700">Conditions</label>
+                      <p className="text-xs text-gray-500">
+                        Tag this medicine with one or more condition or therapy areas.
+                      </p>
+                      <div className="grid max-h-48 gap-2 overflow-y-auto rounded-md border border-input p-3 sm:grid-cols-2 md:grid-cols-3">
+                        {conditionOptions.length === 0 ? (
+                          <span className="text-sm text-gray-500">No conditions available yet.</span>
+                        ) : (
+                          conditionOptions.map((condition) => {
+                            const checked = productForm.conditionIds.includes(condition.id);
+                            return (
+                              <label key={condition.id} className="flex items-center gap-2 text-sm text-gray-700">
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={(event) =>
+                                    setProductForm((current) => ({
+                                      ...current,
+                                      conditionIds: event.target.checked
+                                        ? [...current.conditionIds, condition.id]
+                                        : current.conditionIds.filter((id) => id !== condition.id),
+                                    }))
+                                  }
+                                  className="h-4 w-4"
+                                />
+                                {condition.name}
+                              </label>
+                            );
+                          })
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </SectionCard>
 
@@ -2069,6 +2126,7 @@ export function AdminDashboard() {
                       <Input
                         id="molecule-name"
                         value={moleculeForm.name}
+                        maxLength={512}
                         onChange={(event) =>
                           setMoleculeForm((current) => {
                             const nextName = event.target.value;
@@ -2104,6 +2162,7 @@ export function AdminDashboard() {
                       <Input
                         id="molecule-synonyms"
                         value={moleculeForm.synonyms}
+                        maxLength={512}
                         onChange={(event) => setMoleculeForm((current) => ({ ...current, synonyms: event.target.value }))}
                         className={fieldClassName}
                       />
@@ -2261,6 +2320,10 @@ export function AdminDashboard() {
               </form>
             )}
           </div>
+        ) : null}
+
+        {activeTab === "conditions" ? (
+          <ConditionsManager />
         ) : null}
 
         {activeTab === "categories" ? (

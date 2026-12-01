@@ -51,7 +51,7 @@ function SectionHeading({ title, description, className }: { title: string; desc
 
 function InfoCard({ icon: Icon, title, children }: { icon: typeof MapPin; title: string; children: React.ReactNode }) {
   return (
-    <div className="group rounded-lg border border-border border-l-4 border-l-primary bg-card p-4 shadow-md transition-all duration-300 hover:shadow-lg md:p-5">
+    <div className="public-surface group border-l-4 border-l-primary p-4 transition-all duration-300 hover:shadow-lg md:p-5">
       <div className="flex items-start">
         <div className="mr-3 flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
           <Icon className="size-4" />
@@ -87,7 +87,7 @@ export default async function ContactPage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-[oklch(0.2_0.04_195)] to-[oklch(0.42_0.11_195)] text-white">
+      <section className="site-brand-band relative overflow-hidden">
         <div className="relative z-10 mx-auto max-w-[1400px] px-4 py-12 pb-24 sm:px-6 md:px-8 lg:py-16 lg:pb-28">
           <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
             <FadeIn className="space-y-6 md:space-y-8">
@@ -102,7 +102,7 @@ export default async function ContactPage() {
                   <a
                     href={formatPhoneHref(primaryPhone.value)}
                     suppressHydrationWarning
-                    className="rounded-md bg-white px-6 py-3 text-center font-semibold text-[oklch(0.2_0.04_195)] transition duration-300 hover:bg-white/90"
+                    className="rounded-full bg-white px-6 py-3 text-center font-semibold text-primary transition duration-300 hover:bg-white/90"
                   >
                     Call Now
                   </a>
@@ -111,7 +111,7 @@ export default async function ContactPage() {
                   <a
                     href={formatMailtoHref(primaryEmail.value)}
                     suppressHydrationWarning
-                    className="rounded-md border border-white/60 px-6 py-3 text-center font-semibold text-white transition duration-300 hover:bg-white/10"
+                    className="rounded-full border border-white/60 px-6 py-3 text-center font-semibold text-white transition duration-300 hover:bg-white/10"
                   >
                     Email Us
                   </a>
@@ -209,7 +209,7 @@ export default async function ContactPage() {
             </div>
 
             <div className="lg:col-span-2">
-              <div className="h-fit rounded-lg border border-border bg-card p-6 shadow-lg transition-all duration-300 hover:shadow-xl md:p-8">
+              <div className="public-surface h-fit p-6 transition-all duration-300 hover:shadow-xl md:p-8">
                 <div className="mb-6">
                   <div className="mb-3 inline-block">
                     <h2 className="mb-2 font-[family-name:var(--font-display)] text-2xl text-foreground md:text-3xl">Send Us a Message</h2>
@@ -232,8 +232,8 @@ export default async function ContactPage() {
             description={`Located in ${[config.officeCity, config.officeState].filter(Boolean).join(", ") || "our city"}, we're easily accessible and ready to serve your pharmaceutical needs.`}
             className="mb-12"
           />
-          <div className="mx-auto max-w-6xl overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
-            <div className="bg-gradient-to-r from-[oklch(0.2_0.04_195)] to-[oklch(0.42_0.11_195)] p-6 text-white">
+          <div className="public-surface mx-auto max-w-6xl overflow-hidden">
+            <div className="site-brand-band p-6">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <h3 className="mb-2 text-xl font-bold">{config.companyName} Office Location</h3>

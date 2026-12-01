@@ -19,7 +19,7 @@ export function TopBar({ phones, emails }: TopBarProps) {
   ];
 
   return (
-    <div className="w-full border-b border-white/10 bg-black text-white dark:border-black/10 dark:bg-white dark:text-neutral-900">
+    <div className="w-full border-b border-primary-foreground/10 bg-primary text-primary-foreground">
       <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-2 text-[13px] font-medium tracking-wide md:justify-start md:px-6 lg:px-8">
         {items.map(({ key, href, label, Icon }, i) => (
           <div key={key} className="flex items-center gap-4">
@@ -27,9 +27,9 @@ export function TopBar({ phones, emails }: TopBarProps) {
             <a
               suppressHydrationWarning
               href={href}
-              className="group flex items-center gap-2 transition-colors duration-200 hover:text-[oklch(0.72_0.12_195)] dark:hover:text-[oklch(0.42_0.11_195)]"
+              className="group flex items-center gap-2 transition-colors duration-200 hover:opacity-80"
             >
-              <Icon className="size-3.5 text-[oklch(0.72_0.12_195)] dark:text-[oklch(0.42_0.11_195)]" aria-hidden />
+              <Icon className="size-3.5" aria-hidden />
               {label}
             </a>
           </div>

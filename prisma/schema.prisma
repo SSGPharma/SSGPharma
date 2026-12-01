@@ -47,12 +47,45 @@ model Product {
   
   // Relations
   molecules             ProductMolecule[]
+  conditions            ConditionProduct[]
   
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
   
   @@index([categoryId])
   @@index([slug])
+}
+
+model Condition {
+  id               String   @id @default(cuid())
+  name             String   @unique
+  slug             String   @unique
+  shortDescription String?
+  description      String?
+  imageUrl         String?
+  sortOrder        Int      @default(0)
+  isPublished      Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  products         ConditionProduct[]
+
+  @@index([slug])
+  @@index([isPublished])
+  @@index([sortOrder])
+}
+
+model ConditionProduct {
+  conditionId String
+  condition   Condition @relation(fields: [conditionId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sortOrder   Int       @default(0)
+
+  @@id([conditionId, productId])
+  @@unique([conditionId, productId])
+  @@index([conditionId])
+  @@index([productId])
 }
 
 model Molecule {
