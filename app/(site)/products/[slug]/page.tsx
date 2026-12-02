@@ -22,6 +22,8 @@ import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
 
+const productMetadataFallbackImage = "/tlogo-white.png";
+
 const productShelfSelect = {
   id: true,
   slug: true,
@@ -284,7 +286,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { product } = data;
     const siteUrl = getSiteUrl();
     const pageUrl = `${siteUrl}/products/${product.slug}`;
-    const primaryImage = getProductImageUrls(product)[0] ?? marketingImages.catalog;
+    const productImage = getProductImageUrls(product)[0];
+    const primaryImage = productImage ?? productMetadataFallbackImage;
     const saltKeywords = parseListText(product.salts);
     const titleParts = [product.name, product.dosage, product.category?.name].filter(Boolean);
     const description =
@@ -321,7 +324,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         images: [
           {
             url: primaryImage,
-            alt: `${product.name} product image`,
+            alt: productImage ? `${product.name} product image` : "SSG Pharma logo",
           },
         ],
       },
@@ -350,7 +353,7 @@ export default async function ProductDetailPage({ params }: Props) {
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}/products/${product.slug}`;
   const imageUrls = getProductImageUrls(product);
-  const primaryImage = imageUrls[0] ?? marketingImages.catalog;
+  const primaryImage = imageUrls[0] ?? productMetadataFallbackImage;
   const keyBenefits = parseListText(product.keyBenefits);
   const specialSchemes = parseListText(product.specialBenefitSchemes);
   const faqs = parseFaqText(product.faqs);
@@ -366,7 +369,10 @@ export default async function ProductDetailPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
-    image: imageUrls.length > 0 ? imageUrls : [primaryImage],
+    image:
+      imageUrls.length > 0
+        ? imageUrls.map((imageUrl) => new URL(imageUrl, siteUrl).toString())
+        : [new URL(primaryImage, siteUrl).toString()],
     description:
       product.description ||
       `${product.name}${product.salts ? ` contains ${product.salts}` : ""}${product.manufacturer ? ` by ${product.manufacturer}` : ""}.`,
