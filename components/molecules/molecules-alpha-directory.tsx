@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { FadeIn } from "@/components/motion/fade-in";
 import { MoleculeImage } from "@/components/molecules/molecule-image";
@@ -25,9 +26,39 @@ interface Props {
 const PAGE_SIZE = 10;
 
 export function MoleculesAlphaDirectory({ molecules, initialAlpha }: Props) {
+  const router = useRouter();
   const [alpha, setAlpha] = useState<string | null>(initialAlpha ?? null);
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [highlightIndex, setHighlightIndex] = useState(-1);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  // Molecule suggestions (local, exclusive to /molecules page).
+  const suggestions = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (q.length < 2) return [];
+    return molecules
+      .filter((m) => {
+        const name = m.name.toLowerCase();
+        const synonyms = (m.synonyms || "").toLowerCase();
+        return name.includes(q) || synonyms.includes(q);
+      })
+      .slice(0, 8);
+  }, [molecules, searchQuery]);
+
+  // Close on outside click.
+  useEffect(() => {
+    if (!showSuggestions) return;
+    const handler = (e: PointerEvent) => {
+      if (!containerRef.current?.contains(e.target as Node)) {
+        setShowSuggestions(false);
+        setHighlightIndex(-1);
+      }
+    };
+    document.addEventListener("pointerdown", handler);
+    return () => document.removeEventListener("pointerdown", handler);
+  }, [showSuggestions]);
 
   const letters = useMemo(() => {
     const set = new Set<string>();
@@ -122,11 +153,68 @@ export function MoleculesAlphaDirectory({ molecules, initialAlpha }: Props) {
             onChange={(e) => {
               setSearchQuery(e.target.value);
               setPage(1);
+              setShowSuggestions(true);
             }}
+            onFocus={() => setShowSuggestions(true)}
             placeholder="Search molecules..."
             className="w-full rounded-xl border border-border/70 bg-muted/30 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/60"
             aria-label="Search molecule directory"
+            role="combobox"
+            aria-expanded={showSuggestions && suggestions.length > 0}
+            aria-autocomplete="list"
+            onKeyDown={(e) => {
+              if (!showSuggestions || suggestions.length === 0) return;
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                setHighlightIndex((i) => (i + 1) % suggestions.length);
+              } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setHighlightIndex((i) => (i - 1 + suggestions.length) % suggestions.length);
+              } else if (e.key === "Enter") {
+                const sel = highlightIndex >= 0 ? suggestions[highlightIndex] : null;
+                if (sel) {
+                  e.preventDefault();
+                  router.push(`/molecules/${sel.slug}`);
+                }
+              } else if (e.key === "Escape") {
+                setShowSuggestions(false);
+                setHighlightIndex(-1);
+              }
+            }}
           />
+          {showSuggestions && suggestions.length > 0 && (
+            <div
+              role="listbox"
+              className="absolute top-full left-0 right-0 z-40 mt-2 max-h-72 overflow-y-auto rounded-xl border border-border bg-popover shadow-lg"
+            >
+              {suggestions.map((m, i) => (
+                <div
+                  key={m.id}
+                  role="option"
+                  aria-selected={i === highlightIndex}
+                  className={`flex cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-sm transition-colors ${
+                    i === highlightIndex ? "bg-muted" : "hover:bg-muted/80"
+                  }`}
+                  onMouseEnter={() => setHighlightIndex(i)}
+                  onClick={() => router.push(`/molecules/${m.slug}`)}
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-foreground truncate">{m.name}</p>
+                    {m.synonyms && (
+                      <p className="text-xs text-muted-foreground truncate">{m.synonyms}</p>
+                    )}
+                  </div>
+                  <Link
+                    href={`/molecules/${m.slug}`}
+                    className="shrink-0 text-xs font-medium text-primary hover:underline"
+                    onClick={() => setShowSuggestions(false)}
+                  >
+                    View
+                  </Link>
+                </div>
+              ))}
+            </div>
+          )}
           {searchQuery && (
             <button
               onClick={() => {

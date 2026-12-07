@@ -70,7 +70,7 @@ export default async function HomePage() {
 
       <StatsSection productCount={productCount} />
 
-      <HomepageSearchSection products={products} />
+      <HomepageSearchSection />
 
       <section className="w-full bg-muted/25 py-12 md:py-16">
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">

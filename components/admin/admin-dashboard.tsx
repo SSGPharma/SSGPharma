@@ -1174,12 +1174,23 @@ export function AdminDashboard() {
 
   const filteredProducts = products.filter((product) => {
     if (!deferredProductSearch) return true;
-    return product.name.toLowerCase().includes(deferredProductSearch);
+    const q = deferredProductSearch;
+    return (
+      product.name.toLowerCase().includes(q) ||
+      (product.salts || "").toLowerCase().includes(q) ||
+      (product.manufacturer || "").toLowerCase().includes(q) ||
+      (product.slug || "").toLowerCase().includes(q) ||
+      (product.category?.name || "").toLowerCase().includes(q)
+    );
   });
 
   const filteredMolecules = molecules
     .filter((molecule) => {
-      const matchesSearch = deferredMoleculeSearch ? molecule.name.toLowerCase().includes(deferredMoleculeSearch) : true;
+      const matchesSearch = deferredMoleculeSearch
+        ? molecule.name.toLowerCase().includes(deferredMoleculeSearch) ||
+          (molecule.synonyms || "").toLowerCase().includes(deferredMoleculeSearch) ||
+          (molecule.slug || "").toLowerCase().includes(deferredMoleculeSearch)
+        : true;
       const matchesPublished =
         moleculePublishedFilter === "all"
           ? true
