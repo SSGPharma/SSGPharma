@@ -193,7 +193,7 @@ export default async function MoleculeDetailPage({ params }: Props) {
 
   const moleculeJsonLd = {
     "@context": "https://schema.org",
-    "@type": "Drug",
+    "@type": "Substance",
     name: molecule.name,
     url: pageUrl,
     image: imageSrc,
