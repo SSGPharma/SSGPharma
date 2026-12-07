@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { internalServerError } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
+import { nameMatchTier } from "@/lib/search-ranking";
 
 /**
  * Public product typeahead — no auth. Returns only active products and the
@@ -22,7 +23,7 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   try {
-    const products = await prisma.product.findMany({
+    const candidates = await prisma.product.findMany({
       where: {
         isActive: true,
         OR: [
@@ -32,8 +33,9 @@ export async function GET(request: Request): Promise<Response> {
           { category: { is: { name: { contains: query } } } },
         ],
       },
-      orderBy: [{ isActive: "desc" }, { name: "asc" }],
-      take: SUGGESTION_LIMIT,
+      // Fetch a slightly larger candidate set so ranking can reorder within the
+      // result window; still capped to keep the payload small.
+      take: SUGGESTION_LIMIT * 3,
       select: {
         id: true,
         slug: true,
@@ -51,7 +53,19 @@ export async function GET(request: Request): Promise<Response> {
       },
     });
 
-    return NextResponse.json({ products });
+    const ranked = candidates
+      .map((product) => ({
+        product,
+        tier: nameMatchTier(product.name, query),
+      }))
+      .sort((a, b) => {
+        if (a.tier !== b.tier) return a.tier - b.tier;
+        return a.product.name.toLowerCase().localeCompare(b.product.name.toLowerCase());
+      })
+      .slice(0, SUGGESTION_LIMIT)
+      .map((entry) => entry.product);
+
+    return NextResponse.json({ products: ranked });
   } catch {
     return internalServerError();
   }

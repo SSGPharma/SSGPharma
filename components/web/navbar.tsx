@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronDown, Menu, Search, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { ThemeToggle } from "./theme-toggle";
 import { cn } from "@/lib/utils";
@@ -249,9 +249,6 @@ export function Navbar() {
           <Link className={cn(buttonVariants(), "ml-2 rounded-full px-4")} href="/contact-us">
             Contact us
           </Link>
-          <Link href="/products" aria-label="Search medicines" className="inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-primary">
-            <Search className="size-4" aria-hidden />
-          </Link>
           <div className="ml-2 border-l border-border pl-2">
             <ThemeToggle />
           </div>
@@ -259,9 +256,6 @@ export function Navbar() {
 
         <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggle />
-          <Link href="/products" aria-label="Search medicines" className="inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-primary">
-            <Search className="size-4" aria-hidden />
-          </Link>
           <button
             type="button"
             className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-background text-foreground shadow-xs"

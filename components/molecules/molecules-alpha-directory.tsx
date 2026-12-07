@@ -8,6 +8,7 @@ import { MoleculeImage } from "@/components/molecules/molecule-image";
 import { marketingImages } from "@/lib/marketing-images";
 import { summarizeText } from "@/lib/content-parsers";
 import { cn } from "@/lib/utils";
+import { synonymMatchTier, compareByTierAndName } from "@/lib/search-ranking";
 
 interface Molecule {
   id: string;
@@ -35,16 +36,28 @@ export function MoleculesAlphaDirectory({ molecules, initialAlpha }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   // Molecule suggestions (local, exclusive to /molecules page).
+  // Ranked: exact name -> name prefix -> name contains -> synonym matches.
   const suggestions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (q.length < 2) return [];
-    return molecules
+    const matched = molecules
       .filter((m) => {
         const name = m.name.toLowerCase();
         const synonyms = (m.synonyms || "").toLowerCase();
         return name.includes(q) || synonyms.includes(q);
       })
-      .slice(0, 8);
+      .map((m) => ({
+        molecule: m,
+        tier: synonymMatchTier(m.name, m.synonyms, q),
+      }))
+      .sort((a, b) =>
+        compareByTierAndName(
+          { tier: a.tier, name: a.molecule.name },
+          { tier: b.tier, name: b.molecule.name },
+        ),
+      )
+      .map((entry) => entry.molecule);
+    return matched.slice(0, 8);
   }, [molecules, searchQuery]);
 
   // Close on outside click.
@@ -160,6 +173,7 @@ export function MoleculesAlphaDirectory({ molecules, initialAlpha }: Props) {
             className="w-full rounded-xl border border-border/70 bg-muted/30 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/60"
             aria-label="Search molecule directory"
             role="combobox"
+            aria-controls="molecule-search-suggestions"
             aria-expanded={showSuggestions && suggestions.length > 0}
             aria-autocomplete="list"
             onKeyDown={(e) => {
@@ -184,6 +198,7 @@ export function MoleculesAlphaDirectory({ molecules, initialAlpha }: Props) {
           />
           {showSuggestions && suggestions.length > 0 && (
             <div
+              id="molecule-search-suggestions"
               role="listbox"
               className="absolute top-full left-0 right-0 z-40 mt-2 max-h-72 overflow-y-auto rounded-xl border border-border bg-popover shadow-lg"
             >
