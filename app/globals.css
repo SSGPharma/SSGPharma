@@ -153,29 +153,59 @@
   }
 }
 
-.route-curtain {
+.page-transition-loader {
   position: fixed;
   inset: 0;
   z-index: 200;
   display: grid;
   place-items: center;
-  pointer-events: none;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  transform: translateX(-100%);
+  background: var(--background);
+  opacity: 0;
   visibility: hidden;
+  overflow: hidden;
 }
 
-.route-curtain span {
-  font-size: clamp(2rem, 7vw, 5.5rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0;
-}
-
-.route-curtain-active {
+.page-transition-loader:not(.hidden) {
+  opacity: 1;
   visibility: visible;
-  animation: route-curtain-sweep 760ms cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+.page-transition-logo-wrapper {
+  display: grid;
+  place-items: center;
+  transform: translate3d(0, 0, 0) scale(.85);
+  transform-origin: center;
+  opacity: .55;
+  will-change: transform, opacity;
+}
+
+.page-transition-logo {
+  display: block;
+  width: min(360px, 62vw);
+  height: auto;
+  object-fit: contain;
+  backface-visibility: hidden;
+}
+
+/* Theme-specific logo visibility — explicit, not Tailwind-dependent */
+.page-transition-logo-light {
+  display: block;
+}
+
+.page-transition-logo-dark {
+  display: none;
+}
+
+.dark .page-transition-logo-light {
+  display: none;
+}
+
+.dark .page-transition-logo-dark {
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .page-transition-logo { width: min(310px, 70vw); }
 }
 
 .public-site {
@@ -238,24 +268,6 @@
   }
 }
 
-@keyframes route-curtain-sweep {
-  0% {
-    transform: translateX(-100%);
-  }
-  34%,
-  62% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .route-curtain-active {
-    animation-duration: 180ms;
-  }
-}
 
 @layer components {
   .admin-theme {

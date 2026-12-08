@@ -6,7 +6,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SiteJsonLd } from "@/components/seo/site-json-ld";
-import { RouteCurtain } from "@/components/web/route-curtain";
+import { PageTransition } from "@/components/web/page-transition";
 import { marketingImages } from "@/lib/marketing-images";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -116,7 +116,7 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {children}
           <Suspense fallback={null}>
-            <RouteCurtain />
+            <PageTransition />
           </Suspense>
         </ThemeProvider>
       </body>
