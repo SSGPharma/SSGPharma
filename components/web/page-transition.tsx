@@ -102,7 +102,7 @@ export function PageTransition() {
       <div ref={logoWrapperRef} className="page-transition-logo-wrapper">
         <Image
           className="page-transition-logo page-transition-logo-light"
-          src="/tlogo.png"
+          src="/ssg-logo-transition-teal.png"
           alt=""
           width={360}
           height={360}
