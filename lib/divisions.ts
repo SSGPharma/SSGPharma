@@ -57,6 +57,14 @@ export const productDivisions: ProductDivision[] = [
     imageSrc: "/vacc.jpeg",
     imageAlt: "Healthcare professional — immunization programs",
   },
+  {
+    slug: "life-saver",
+    title: "Life Saver",
+    catalogCategory: "Life Saver",
+    blurb: "Life-saving medicines and emergency care lines for institutions and critical care.",
+    imageSrc: "/marketing/warehouse.svg",
+    imageAlt: "Life Saver medicines from SSG Pharma",
+  },
 ];
 
 function normalizeDivisionIdentifier(value: string) {

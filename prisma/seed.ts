@@ -28,6 +28,19 @@ const starterConditions = [
   ["Infections", "Infections"],
 ] as const;
 
+async function seedCategories() {
+  const categories = [
+    { name: "Life Saver", slug: "life-saver" },
+  ];
+  for (const { name, slug } of categories) {
+    await prisma.category.upsert({
+      where: { slug },
+      update: {},
+      create: { name, slug, isActive: true },
+    });
+  }
+}
+
 async function seedConditions() {
   for (const [index, [name, slugName]] of starterConditions.entries()) {
     const slug = slugify(slugName);
@@ -45,7 +58,8 @@ async function seedConditions() {
   }
 }
 
-seedConditions()
+seedCategories()
+  .then(() => seedConditions())
   .then(async () => {
     await prisma.$disconnect();
   })
