@@ -23,7 +23,12 @@ const nextConfig: NextConfig = {
     unoptimized: process.env.NODE_ENV !== "production",
   },
   async redirects() {
-    return [{ source: "/get-a-quote", destination: "/contact-us", permanent: true }];
+    return [
+      { source: "/get-a-quote", destination: "/contact-us", permanent: true },
+      { source: "/conditions/oncology", destination: "/conditions/anti-cancer", permanent: true },
+      { source: "/conditions/hiv-antiviral", destination: "/conditions/hiv-aids", permanent: true },
+      { source: "/conditions/heart-disorders", destination: "/conditions/heart-disorder", permanent: true },
+    ];
   },
   experimental: {
     optimizePackageImports: ["lucide-react"],
