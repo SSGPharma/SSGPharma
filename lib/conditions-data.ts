@@ -16,7 +16,6 @@ export const getCachedConditions = unstable_cache(
   async () => prisma.condition.findMany({
     where: {
       isPublished: true,
-      products: { some: { product: { isActive: true } } },
     },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     select: conditionCardSelect,

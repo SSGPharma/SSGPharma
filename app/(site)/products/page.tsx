@@ -4,10 +4,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { FadeIn } from "@/components/motion/fade-in";
 import { ProductsContent } from "@/components/marketing/products-content";
-import { getProductDivision, productDivisions } from "@/lib/divisions";
 import { marketingImages } from "@/lib/marketing-images";
 import { PageLoading } from "@/components/web/page-loading";
-import { getCachedProductsPageData } from "@/lib/catalog-data";
+import { getCachedCategories, getCachedProductsPageData, resolveDivisionForPage } from "@/lib/catalog-data";
 import { getSiteUrl } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +24,7 @@ function parsePage(value: string | undefined) {
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   try {
     const { division } = await searchParams;
-    const d = division ? getProductDivision(division) : undefined;
+    const d = division ? await resolveDivisionForPage(division) : undefined;
     const base = getSiteUrl();
     if (d) {
       const url = `${base}/products?division=${d.slug}`;
@@ -51,9 +50,13 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function ProductsPage({ searchParams }: Props) {
   const { division: divisionSlug, q, page: pageParam } = await searchParams;
-  const division = divisionSlug ? getProductDivision(divisionSlug) : undefined;
+  const division = divisionSlug ? await resolveDivisionForPage(divisionSlug) : undefined;
   const query = q?.trim() ?? "";
   const page = parsePage(pageParam);
+  const categories = await getCachedCategories();
+
+  // If a division slug was provided but didn't resolve, show empty state (not full catalog)
+  const isInvalidDivision = divisionSlug && !division;
 
   return (
     <>
@@ -62,35 +65,37 @@ export default async function ProductsPage({ searchParams }: Props) {
           <div className="flex flex-col justify-center px-4 py-12 md:px-8 lg:px-12 lg:py-16">
             <FadeIn>
               <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-tight md:text-5xl lg:text-6xl">
-                {division ? `${division.title} catalog` : "Product catalog"}
+                {division ? `${division.title} catalog` : isInvalidDivision ? "Category not found" : "Product catalog"}
               </h1>
               <p className="mt-5 max-w-xl text-lg text-muted-foreground leading-relaxed">
                 {division
                   ? division.blurb
-                  : "Explore our specialized pharmaceutical portfolio across six critical healthcare domains. Each category features rigorously sourced, high quality medicines from leading manufacturers."}
+                  : isInvalidDivision
+                  ? "The requested category does not exist or has no active products."
+                  : "Explore our specialized pharmaceutical portfolio across all active categories. Each category features rigorously sourced, high quality medicines from leading manufacturers."}
               </p>
               <div className="mt-8 flex flex-wrap gap-2">
                 <Link
                   href="/products"
                   className={cn(
                     "rounded-full px-4 py-1.5 text-xs font-medium transition-colors",
-                    !division ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80",
+                    !divisionSlug ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80",
                   )}
                 >
                   All
                 </Link>
-                {productDivisions.map((d) => (
+                {categories.map((c) => (
                   <Link
-                    key={d.slug}
-                    href={`/products?division=${d.slug}`}
+                    key={c.id}
+                    href={`/products?division=${c.slug}`}
                     className={cn(
                       "rounded-full px-4 py-1.5 text-xs font-medium transition-colors",
-                      division?.slug === d.slug
+                      division?.categoryIds.includes(c.id)
                         ? "bg-primary text-primary-foreground"
                         : "bg-muted text-muted-foreground hover:bg-muted/80",
                     )}
                   >
-                    {d.title}
+                    {c.name}
                   </Link>
                 ))}
               </div>

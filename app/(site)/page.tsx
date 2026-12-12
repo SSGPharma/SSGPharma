@@ -8,9 +8,9 @@ import { StatsSection } from "@/components/marketing/stats-section";
 import { TestimonialsSection } from "@/components/marketing/testimonials";
 import { FadeIn } from "@/components/motion/fade-in";
 import { StaggerItem, StaggerList } from "@/components/motion/stagger-list";
-import { productDivisions } from "@/lib/divisions";
-import { getCachedHomepageProducts } from "@/lib/catalog-data";
+import { getCachedHomepageProducts, getCachedCategories } from "@/lib/catalog-data";
 import { getCachedConditions } from "@/lib/conditions-data";
+import { MedicineCategories } from "@/components/marketing/medicine-categories";
 
 const pillars = [
   { title: "India-wide reach", body: "Reliable dispatch across India so your ward does not stall on a single SKU." },
@@ -37,11 +37,12 @@ export default async function HomePage() {
   // `next build`, so a build-time query here would silently bake in an empty
   // product showcase until a real runtime request triggers revalidation.
   await connection();
-  const { products, productCount } = await getCachedHomepageProducts().catch((error) => {
+  const { productCount } = await getCachedHomepageProducts().catch((error) => {
     console.error("Failed to load homepage products", error);
     return { products: [], productCount: 0 };
   });
   const conditions = await getCachedConditions().catch(() => []);
+  const categories = await getCachedCategories().catch(() => []);
 
   return (
     <>
@@ -122,38 +123,7 @@ export default async function HomePage() {
 
       <section className="w-full py-12 md:py-16">
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
-          <FadeIn>
-            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Medicine Categories</h2>
-            <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-              All <strong className="font-medium text-foreground">medicines</strong> are sourced from certified suppliers to ensure quality and safety.
-             Choose from a variety of healthcare essentials backed by trusted pharmaceutical standards.
-            </p>
-          </FadeIn>
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {productDivisions.map((d, i) => (
-              <FadeIn key={d.slug} delay={i * 0.05}>
-                <Link
-                  href={`/divisions/${d.slug}`}
-                  className="public-surface group block overflow-hidden transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-lg"
-                >
-                  <div className="relative aspect-[16/10] w-full">
-                    <Image
-                      src={d.imageSrc}
-                      alt={d.imageAlt}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
-                    <span className="absolute bottom-3 left-4 text-xl font-bold text-foreground">
-                      {d.title}
-                    </span>
-                  </div>
-                  <p className="p-4 text-sm leading-relaxed text-muted-foreground">{d.blurb}</p>
-                </Link>
-              </FadeIn>
-            ))}
-          </div>
+          <MedicineCategories categories={categories} />
         </div>
       </section>
 
