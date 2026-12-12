@@ -57,6 +57,30 @@ export const productDivisions: ProductDivision[] = [
     imageSrc: "/vacc.jpeg",
     imageAlt: "Healthcare professional — immunization programs",
   },
+  {
+    slug: "hematology",
+    title: "Hematology",
+    catalogCategory: "Hematology",
+    blurb: "Hematology medicines and supportive care for blood disorders and oncology wards.",
+    imageSrc: "/oncology-bg.jpeg",
+    imageAlt: "Hematology division",
+  },
+  {
+    slug: "cardiology",
+    title: "Cardiology",
+    catalogCategory: "Cardiology",
+    blurb: "Cardiac therapies and chronic care medicines for cardiology clinics.",
+    imageSrc: "/nephrology-bg.jpeg",
+    imageAlt: "Cardiology division",
+  },
+  {
+    slug: "life-saver",
+    title: "Life-Saver",
+    catalogCategory: "Life Saver",
+    blurb: "Critical and emergency medicines for life-saving care.",
+    imageSrc: "/antibiotics-bg.jpeg",
+    imageAlt: "Life-Saver division",
+  },
 ];
 
 function normalizeDivisionIdentifier(value: string) {
