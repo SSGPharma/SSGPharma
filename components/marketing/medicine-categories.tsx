@@ -62,11 +62,25 @@ export function MedicineCategories({ categories }: MedicineCategoriesProps) {
   const [expanded, setExpanded] = useState(false);
   const reduce = useReducedMotion();
 
-  // Initial display: 6 categories. When expanded, show all.
   const displayCategories = expanded ? categories : categories.slice(0, 6);
 
+  const handleToggle = () => {
+    if (expanded) {
+      // When collapsing, scroll smoothly back to the category section header if button would be offscreen
+      const element = document.getElementById("medicine-categories-section");
+      if (element) {
+        const rect = element.getBoundingClientRect();
+        // Only scroll if the top of the section is scrolled out of view above the viewport
+        if (rect.top < 0) {
+          element.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+    }
+    setExpanded(!expanded);
+  };
+
   return (
-    <div>
+    <div id="medicine-categories-section">
       <FadeIn>
         <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Medicine Categories</h2>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
@@ -75,30 +89,22 @@ export function MedicineCategories({ categories }: MedicineCategoriesProps) {
         </p>
       </FadeIn>
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={expanded ? "expanded" : "collapsed"}
-          layout
-          initial={reduce ? { opacity: 1, height: "auto" } : { opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: "auto" }}
-          exit={reduce ? { opacity: 1, height: "auto" } : { opacity: 0, height: 0 }}
-          transition={reduce ? { duration: 0 } : { duration: 0.4, ease: "easeInOut" }}
-          id="medicine-categories-grid"
-          className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {displayCategories.map((category, index) => (
-            <FadeIn key={category.id} delay={index * 0.05}>
-              <CategoryCard category={category} />
-            </FadeIn>
-          ))}
-        </motion.div>
-      </AnimatePresence>
+      <div
+        id="medicine-categories-grid"
+        className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        {displayCategories.map((category, index) => (
+          <FadeIn key={category.id} delay={index * 0.05}>
+            <CategoryCard category={category} />
+          </FadeIn>
+        ))}
+      </div>
 
       {categories.length > 6 && (
         <div className="mt-8 flex justify-center">
           <button
             type="button"
-            onClick={() => setExpanded(!expanded)}
+            onClick={handleToggle}
             className={cn(
               "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors",
               expanded
