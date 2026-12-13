@@ -159,7 +159,7 @@
   z-index: 200;
   display: grid;
   place-items: center;
-  background: #256b75;
+  background: var(--primary);
   opacity: 0;
   visibility: hidden;
   overflow: hidden;
