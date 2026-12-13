@@ -36,9 +36,9 @@ function CategoryCard({ category }: { category: PublicCategory }) {
   return (
     <Link
       href={`/products?division=${category.slug}`}
-      className="public-surface group block overflow-hidden transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-lg"
+      className="public-surface group flex h-full flex-col overflow-hidden transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-lg"
     >
-      <div className="relative aspect-[16/10] w-full">
+      <div className="relative aspect-[16/10] w-full shrink-0">
         <Image
           src={imageSrc}
           alt={category.name}
@@ -51,7 +51,7 @@ function CategoryCard({ category }: { category: PublicCategory }) {
           {category.name}
         </span>
       </div>
-      <p className="p-4 text-sm leading-relaxed text-muted-foreground">
+      <p className="line-clamp-3 min-h-[4.5rem] p-4 text-sm leading-relaxed text-muted-foreground">
         {category.description ?? `Browse ${category.name.toLowerCase()} medicines from SSG Pharma — authentic products for hospitals and pharmacies.`}
       </p>
     </Link>
