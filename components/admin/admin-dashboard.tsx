@@ -537,6 +537,7 @@ export function AdminDashboard() {
   const [moleculeSlugEdited, setMoleculeSlugEdited] = useState(false);
   const [productSearch, setProductSearch] = useState("");
   const [moleculeSearch, setMoleculeSearch] = useState("");
+  const [moleculeSelectionSearch, setMoleculeSelectionSearch] = useState("");
   const [categorySearch, setCategorySearch] = useState("");
   const [moleculePublishedFilter, setMoleculePublishedFilter] = useState<"all" | "yes" | "no">("all");
   const [moleculeDateFilter, setMoleculeDateFilter] = useState<"any" | "today" | "7d" | "month" | "year">("any");
@@ -1689,32 +1690,59 @@ export function AdminDashboard() {
                       <p className="text-xs text-gray-500">
                         Select the molecule(s) this product contains so it appears on their molecule pages.
                       </p>
-                      <div className="grid gap-2 rounded-md border border-input p-3 sm:grid-cols-2 md:grid-cols-3">
-                        {molecules.length === 0 ? (
-                          <span className="text-sm text-gray-500">No molecules available yet.</span>
-                        ) : (
-                          molecules.map((molecule) => {
-                            const checked = productForm.moleculeIds.includes(molecule.id);
-                            return (
-                              <label key={molecule.id} className="flex items-center gap-2 text-sm text-gray-700">
-                                <input
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={(event) =>
-                                    setProductForm((current) => ({
-                                      ...current,
-                                      moleculeIds: event.target.checked
-                                        ? [...current.moleculeIds, molecule.id]
-                                        : current.moleculeIds.filter((id) => id !== molecule.id),
-                                    }))
-                                  }
-                                  className="h-4 w-4"
-                                />
-                                {molecule.name}
-                              </label>
-                            );
-                          })
-                        )}
+                      <div className="space-y-2">
+                        <div className="relative">
+                          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                          <Input
+                            value={moleculeSelectionSearch}
+                            onChange={(event) => setMoleculeSelectionSearch(event.target.value)}
+                            placeholder="Search molecules"
+                            className={`pl-10 ${fieldClassName}`}
+                          />
+                        </div>
+                        <div className="grid max-h-48 gap-2 overflow-y-auto rounded-md border border-input p-3 sm:grid-cols-2 md:grid-cols-3">
+                          {molecules.length === 0 ? (
+                            <span className="text-sm text-gray-500">No molecules available yet.</span>
+                          ) : molecules.filter((molecule) =>
+                              molecule.name.toLowerCase().includes(moleculeSelectionSearch.trim().toLowerCase())
+                            ).length === 0 ? (
+                            <span className="text-sm text-gray-500">No molecules found.</span>
+                          ) : (
+                            molecules
+                              .filter((molecule) =>
+                                molecule.name.toLowerCase().includes(moleculeSelectionSearch.trim().toLowerCase())
+                              )
+                              .sort((a, b) => {
+                                const query = moleculeSelectionSearch.trim().toLowerCase();
+                                const aStarts = a.name.toLowerCase().startsWith(query);
+                                const bStarts = b.name.toLowerCase().startsWith(query);
+                                if (aStarts && !bStarts) return -1;
+                                if (!aStarts && bStarts) return 1;
+                                return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+                              })
+                              .map((molecule) => {
+                                const checked = productForm.moleculeIds.includes(molecule.id);
+                                return (
+                                  <label key={molecule.id} className="flex items-center gap-2 text-sm text-gray-700">
+                                    <input
+                                      type="checkbox"
+                                      checked={checked}
+                                      onChange={(event) =>
+                                        setProductForm((current) => ({
+                                          ...current,
+                                          moleculeIds: event.target.checked
+                                            ? [...current.moleculeIds, molecule.id]
+                                            : current.moleculeIds.filter((id) => id !== molecule.id),
+                                        }))
+                                      }
+                                      className="h-4 w-4"
+                                    />
+                                    {molecule.name}
+                                  </label>
+                                );
+                              })
+                          )}
+                        </div>
                       </div>
                     </div>
                     <div className="space-y-2 md:col-span-2">
